@@ -27,5 +27,5 @@
         
         return xhrInstance;
     };
-
+    
 })(Apt);
