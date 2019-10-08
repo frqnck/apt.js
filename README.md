@@ -33,7 +33,7 @@ If possible, please consider making all of the scripts on your page deferred so 
 <script> // (below $ === Apt)
   $(function(){ // wait for the DOM to ready
 
-    // Apply a native Javascript method to a collection. 
+    // Apply a native JavaScript method to a collection. 
     $('ul li').push($('<li class="bar"/>')[0]);
 
     // Load some files asynchronously then run a callback
@@ -52,7 +52,7 @@ If possible, please consider making all of the scripts on your page deferred so 
 </script>
 ```
 
-In the code snippet above, the shorthand `$` is used to invoke `Apt`. Apt.js does not provide jQuery-like boilerplate methods, but rather exposes the [native JavaScript Array methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array) to keep the code base light and performant. A list of modules provided by Apt.js is described below.
+In the code snippet above, the shorthand `$` is used to invoke `Apt`. Apt.js does not provide jQuery-like boilerplate methods, but rather exposes the [native JavaScript Array methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array) to keep the code base light and speedy. A list of modules provided by Apt.js is described below.
 
 ## Apt.js has modules.
 
@@ -83,7 +83,7 @@ In the code snippet above, the shorthand `$` is used to invoke `Apt`. Apt.js doe
 ```
 </p></details>
 
-<details><summary><b>$().src</b> load files such as css, js and json asynchronously just like RequireJS does.</summary><p>
+<details><summary><b>$().src</b> load files such as CSS, JS and JSON asynchronously just like RequireJS does.</summary><p>
 
 ```js
 $.src("/my_styles.css", "/my_scripts.jss", "...");
@@ -118,7 +118,7 @@ $('ul li').addClass('foo');
 $('ul li').removeClass('bar');
 ```
 ```js
-$('.offers').css('diplay', 'none');
+$('.offers').css('display', 'none');
 ```
 </p></details>
 
