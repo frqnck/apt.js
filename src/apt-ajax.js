@@ -3,7 +3,6 @@
 // MIT license.
 
 ;(function($){
-
     /**
      * Apt Ajax.
      * @param {String}   url - URL to request.
