@@ -1,16 +1,16 @@
-# :rocket: Apt.js – a few bytes long in-browser library
+# :rocket: Apt.js is an in-browser library just a few bytes long.
 
-Minimalist, fast, rather-slim and pretty concise JavaScript library. Provides the flavour of both *jQuery* and *RequireJS* without the payload. ***Small enough to be embedded in any first-byte***.
+Apt.js is a minimalist, fast, rather slim, and pretty concise JavaScript library. It provides the flavour of both *jQuery* and *RequireJS* without the payload. It's ***small enough to be embedded in any first-byte***.
 
-> We have use this in production on Info.com and other properties since early 2009. It allowed use to reduce the payloads of our pages considerably to a just a few KBs and the number of subsequent includes/requests to just a few. Gave us immediate page rendering as it is non-blocking, reduced bandwich consumption. great with mobile traffic...
+> We have used this in production on Info.com and other properties since early 2009. Apt.js allowed us to reduce the payloads of our pages considerably to a just a few KBs and the number of subsequent includes and requests to just a few. Apt.js gave us immediate page rendering because it is non-blocking and it reduced bandwich consumption. It's great with mobile traffic. &#8230;
 
-**Apt** stands for "Array Prototype Touchdown" :football:
+**Apt** stands for Array Prototype Touchdown. :football:
 
-## Instalation
+## Instalation of Apt.js is instructed here.
 
-Ideally the content of `dist/apt.min.js` would be embedded right into the `<head>`of your page, below your CSS declaration. However, feel free to add it whichever way you want.
+Ideally, the content of `dist/apt.min.js` would be embedded right into the `<head>`of your page and below your CSS declaration. However, feel free to add it in whichever way you want.
 
-You can also copy & paste the code block below: 
+You can also copy and paste the code block below in order to add Apt.js to your page. 
 
 ```js
 <script>
@@ -19,16 +19,16 @@ You can also copy & paste the code block below:
 </script>
 ```
 
-Or, you can use the UNPKG CDN.
+Or, you can use UNPKG as a CDN.
 ```
 <script src="https://unpkg.com/apt.js@0.1.3-6/dist/apt.min.js"></script>
 ```
-If possible, consider making all of the scripts on your page deferred so that the browser can more safely download resources together in synchrony.
-```
+If possible, please consider making all of the scripts on your page deferred so that the browser can safely download resources together in synchrony.
+``` 
 <script defer="" src="https://unpkg.com/apt.js@0.1.3-6/dist/apt.min.js"></script>
 ```
 
-## Usage
+## Usage is explained here. 
 ```html
 <script> // (below $ === Apt)
   $(function(){ // wait for the DOM to ready
@@ -52,53 +52,52 @@ If possible, consider making all of the scripts on your page deferred so that th
 </script>
 ```
 
-Above we use the shorthand `$` to invoke `Apt`. Apt does not provide jQuery like boilerplate methods but instead exposes the native JavaScript Array object methods to keep the code base light and portable. List of modules are listed below.
+In the code snippet above, the shorthand `$` is used to invoke `Apt`. Apt.js does not provide jQuery-like boilerplate methods, but rather exposes the [native JavaScript Array methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array) to keep the code base light and performant. A list of modules provided by Apt.js is described below.
 
-## Apt modules
+## Apt.js has modules.
 
-### Bundle with `apt.js`
+### Methods are bundled with Apt.js.
 
-<details><summary><b>core</b> - Provides the `Apt()` core objet/selector (and if free, it will also use the `$` shortand).</summary><p>
+<details><summary>The <b>core</b> of Apt.js provides the `Apt()` core object and selector. If `window.$` has not already been used by another library, then Apt.js will assign `window.$` to be `window.Apt`.</summary><p>
 
 ```js
-`Apt()`	// Core `Apt` selector object returns a collection.
-`$`	// Alias of `Apt` if global `$` is free - jQuery like!
-`$.fn`	// to extend Apt prototype.
+`Apt("CSS selector")`	// The core `Apt` selector function returns a collection of elements.
+`Apt(function(){...})`	// Using a callback runs the callback after the DOM has finished loading.
+`$`			// $ is an alias of `Apt` if global `$` is free. This behavior mimics jQuery!
+`$.fn`			// Fn is used to extend Apt prototype.
 ```
 ```js
-`$.type()`	// Returns type
-`$("ul li").each(...);`	// Iterare over the collection items.
+`$.type()`	// Type returns the constructor's name. $.type($("body")) is "$". $.type([]) is "Array".
+`$("ul li").each(...);`	// Each iterates over a collection's items.
 ```
 ```js
-- `$().push(el)` // Adds one or more elements to the end, and returns the new length of the collection.
-- `$().pop(el)` // Removes and returns the last element from the collection.
-- `$().shift(el)` // Same as pop() but from the beginning.
-- `$().unshift(el)` // Same as push() but from the beginning.
-- `$().slice(0,1)` // Extracts a section, returns a new.
-- `$().slice(0,1,el)` // Add/remove from specific location.
-- `$().sort()`  // Sorts
-- `$().reverse()` // Reverses
-- `$().concat()`  // Joins 2 or more
-- `$().join()`  // Joins all elements into a string
-- and the usual `unique()`, `reduce()`, `indexOf()`, `filter()`, `some()`, `map()`, `every()`, ...
+- `$().push(el)` // Push adds one or more elements to the end and returns the new length.
+- `$().pop(el)` // Pop removes and returns the last element from the collection.
+- `$().shift(el)` // Shift is the same as pop(), but it concerns the first element.
+- `$().unshift(el)` // Unshift is the same as push(), but it concerns the start of the collection.
+- `$().slice(0,1)` // Slice extracts and copies a section. SLICE RETURNS A NATIVE ARRAY, NOT APT.
+- `$().splice(0,1,el)` // Splice adds or removes from a specific location in the collection.
+- `$().reverse()` // Reverse inverses the order of elements in the collection.
+- `$().concat()`  // Concat joins two collections together. CONCAT RETURNS A NATIVE ARRAY, NOT APT.
+- Apt.js also includes the usual `reduce()`, `indexOf()`, `filter()`, `some()`, `every()`, ...
 ```
 </p></details>
 
-<details><summary><b>src</b> - Load any files (e.g. css, js and jsonp) asynchronously – just like "RequireJS"</summary><p>
+<details><summary><b>$().src</b> load files such as css, js and json asynchronously just like RequireJS does.</summary><p>
 
 ```js
 $.src("/my_styles.css", "/my_scripts.jss", "...");
 $.src("/my_scripts.jsonp");
 ```
-You can also use a callback as the last argument.
+A callback can also be used as the last argument. This callback will be called after the script or stylesheet has finished loading.
 ```js
 $.src("/my_scripts.js", function(success) { console.log("success == true, succesfully loaded") } );
-$.src("/my_styles.css", "/my_scripts.jss", "...", function(success) {} );
+$.src("/my_styles.css", "/my_scripts.js", "...", function(success) {} );
 ```
 
 </p></details>
 
-<details><summary><b>event</b> - Event handling.</summary><p>
+<details><summary><b>$().on</b> and <b>$.off</b> pertain to event handling.</summary><p>
 
 ```js
 var callback = function(event){ console.log(event); }
@@ -107,10 +106,10 @@ $("div .link").off('mouseover', callback);
 ```
 </p></details>
 
-<details><summary><b>dom</b> - DOM methods.</summary><p>
+<details><summary><b>DOM</b> methods are provided by Apt.js.</summary><p>
 
 ```js
-var h = "Some <b>HTML</b>";
+var h = "This is some <b>HTML</b> content.";
 $('h1').html(h);
 var out =$('h1').html(); // -> out == h
 ```
@@ -123,7 +122,7 @@ $('.offers').css('diplay', 'none');
 ```
 </p></details>
 
-<details><summary><b>ajax</b> - Ajax/XMLHttpRequest loader.</summary><p>
+<details><summary><b>Ajax</b> is offered by Apt.js for easily performing HTTP requests.</summary><p>
 
 ```js
 var callback = function(data, success, xhr){ console.log(data, success, xhr); }
@@ -134,13 +133,13 @@ api.send("foo=bar&buz=bar");
 ```
 </p></details>
 
-### Additionals extra
+### Here are extra modules and fun stuff.
 
-<details><summary><b>utils</b> (apt-utils.js) - collection of small, helpful utilities for common tasks.</summary><p>
+<details><summary><b>Utils</b> (apt-utils.js) is a collection of small, helpful utilities for common tasks.</summary><p>
 
 ```js
 $.getUrlVars();			//
-$.getCookie('name');	//
+$.getCookie('name');		//
 $.rmTags(html);			//
 ```
 ```js
@@ -150,48 +149,50 @@ tpl.format(""foo", "bar");  //
 </p></details>
 
 <details>
-	<summary><b>shims</b> (apt-utils.js) - ECMAScript 5 compatibility shims for legacy browser; support IE8 and below including IE9 Quirk mode.</summary>
+	<summary><b>Shims</b> in apt-utils.js provide ECMAScript 5 compatibility for legacy browsers. These shims bring support to IE8 and below, including IE9 Quirk mode.</summary>
 
 ```js
-- forEach()			-applies a callback to all the elements.
-- map()				- creates new array thru callback.
-- every() 			- tests a callback against the elements
-- some()			- similar to every() but stop at first true!
-- filter()          - creates new array with the elements that pass the test.
-- indexOf			- returns the index of first matching element.
-- reduce() 			- Iteratively reduce the array to a single value using a callback
+- forEach()	- ForEach applies a callback to all the elements and returns nothing.
+- map()		- Map creates new array by calling the callback against each original element.
+- every() 	- Every returns true only if every element causes the callback to produce true.
+- some()	- Some is the opposite of every(). It stop at the first true and returns true.
+- filter()	- Filter creates new array with the elements that pass the callback test. 
+- indexOf()	- IndexOf returns the index of first matching element or -1 if none match.
+- reduce() 	- Reduce iteratively transforms the array into one value using the callback.
 ```
 </details>
 
-## Test suite
+## Apt.js uses a test suite.
 
-The code is covered by extensive unit testing.
+The code is covered by an extensive unit testing.
 
-### :arrow_forward: [Test right from your Web browser](https://frqnck.github.io/apt.js/test/index.html)
+### :arrow_forward: [You can test Apt.js right from your Web browser.](https://frqnck.github.io/apt.js/test/index.html)
 
-### Local automated test
+### Apt.js offers local automated test.
 
-We use headless Chrome and PhantomJS to run our automated testing. Installation is straight forward just run 
+Apt.js uses headless Chrome and PhantomJS to run automated testing. Installation is straight forward: just run the following code snippet.
 
 ~~~ sh
 $ yarn install
 ~~~
 
-To run the automated tests:
+To run the automated tests, use the code snippet below.
 
 ~~~ sh
 $ yarn test
 ~~~
 
-You can replace `yarn` by `npm` if that what rock your boat.
+You can replace `yarn` with `npm` if that is what rocks your boat.
 
-This package is also available via [NPM](https://www.npmjs.com/package/apt.js).
+This package is also available at [npm](https://www.npmjs.com/package/apt.js).
 
-## Contribution
+## Apt.js encourages contribution.
 
-⇄ *[Pull requests](//github.com/frqnck/apt-js/blob/master/.github/CONTRIBUTING.md)* and ★ *Stars* are always welcome. For bugs and feature request, please [open an issue](//github.com/frqnck/apt-js/issues/new).
+Apt.js always welcomes ⇄ *[Pull Requests](//github.com/frqnck/apt-js/blob/master/.github/CONTRIBUTING.md)* and ★ *Stars*. For bugs and feature request, please [open an Issue](//github.com/frqnck/apt-js/issues/new) and you will recieve my thanks.
 
 
-## License
+## Apt.js is licensed.
 
-This work is licensed under the MIT license – see the [LICENSE](MIT-LICENSE) for the full details.<br>Copyright (c) 2009-2018 Franck Cassedanne
+This work is licensed under the MIT license. Please see the [LICENSE](MIT-LICENSE) file for the full details.
+<br />
+This content is under Copyright (c) 2009-2018 by Franck Cassedanne.
