@@ -2,11 +2,11 @@
 
 Apt.js is a minimalist, fast, rather slim, and pretty concise JavaScript library. It provides the flavour of both *jQuery* and *RequireJS* without the payload. It's ***small enough to be embedded in any first-byte***.
 
-> We have used this in production on Info.com and other properties since early 2009. Apt.js allowed us to reduce the payloads of our pages considerably to a just a few KBs and the number of subsequent includes and requests to just a few. Apt.js gave us immediate page rendering because it is non-blocking and it reduced bandwich consumption. It's great with mobile traffic. &#8230;
+> We have used this in production on Info.com and other properties since early 2009. Apt.js allowed us to reduce the payloads of our pages considerably to a just a few KBs and the number of subsequent includes and requests to just a few. Apt.js gave us immediate page rendering because it is non-blocking and it reduced bandwidth consumption. It's great with mobile traffic. &#8230;
 
 **Apt** stands for Array Prototype Touchdown. :football:
 
-## Instalation of Apt.js is instructed here.
+## installation of Apt.js is instructed here.
 
 Ideally, the content of `dist/apt.min.js` would be embedded right into the `<head>`of your page and below your CSS declaration. However, feel free to add it in whichever way you want.
 
@@ -36,7 +36,7 @@ If possible, please consider making all of the scripts on your page deferred so 
     // Apply a native Javascript method to a collection. 
     $('ul li').push($('<li class="bar"/>')[0]);
 
-    // Load some files asynchrnously then run a callback
+    // Load some files asynchronously then run a callback
     $.src('my.css', 'my.js', function(success){});
 
     // Extend/add a new method using `Apt.fn`
@@ -91,7 +91,7 @@ $.src("/my_scripts.jsonp");
 ```
 A callback can also be used as the last argument. This callback will be called after the script or stylesheet has finished loading.
 ```js
-$.src("/my_scripts.js", function(success) { console.log("success == true, succesfully loaded") } );
+$.src("/my_scripts.js", function(success) { console.log("success == true, successfully loaded") } );
 $.src("/my_styles.css", "/my_scripts.js", "...", function(success) {} );
 ```
 
@@ -188,7 +188,7 @@ This package is also available at [npm](https://www.npmjs.com/package/apt.js).
 
 ## Apt.js encourages contribution.
 
-Apt.js always welcomes ⇄ *[Pull Requests](//github.com/frqnck/apt-js/blob/master/.github/CONTRIBUTING.md)* and ★ *Stars*. For bugs and feature request, please [open an Issue](//github.com/frqnck/apt-js/issues/new) and you will recieve my thanks.
+Apt.js always welcomes ⇄ *[Pull Requests](//github.com/frqnck/apt-js/blob/master/.github/CONTRIBUTING.md)* and ★ *Stars*. For bugs and feature request, please [open an Issue](//github.com/frqnck/apt-js/issues/new) and you will receive my thanks.
 
 
 ## Apt.js is licensed.
