@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Builds dist/apt.js, dist/apt.min.js and dist/apt-utils.min.js from src/.
-// Also copies dist/apt.min.js to docs/ and writes its sizes into docs/index.html.
+// Also copies dist/apt.min.js to docs/ and builds docs/index.html from site/index.html:
+// sizes injected, inline script and style minified, whitespace between tags removed.
 'use strict';
 
 const fs = require('fs');
@@ -17,6 +18,7 @@ const MODULES = ['apt-core', 'apt-ajax', 'apt-event', 'apt-dom', 'apt-src'];
 
 const DOCS_LIB = 'docs/apt.min.js';
 const DOCS_INDEX = 'docs/index.html';
+const SITE_INDEX = 'site/index.html';
 const SIZE_START = '<!-- size:start -->';
 const SIZE_END = '<!-- size:end -->';
 
@@ -33,8 +35,8 @@ function injectSizes(html, raw, gz) {
   if (start < 0 || end < start) throw new Error(DOCS_INDEX + ': missing size placeholder');
   const block =
     SIZE_START +
-    '<span class="badge">' + thousands(raw) + ' B minified</span>' +
-    '<span class="badge">' + thousands(gz) + ' B gzip</span>' +
+    '<div class="card stat"><b data-n="' + raw + '">' + thousands(raw) + '</b><span>bytes minified</span></div>' +
+    '<div class="card stat"><b id="gz" data-n="' + gz + '">' + thousands(gz) + '</b><span>bytes gzipped</span></div>' +
     SIZE_END;
   return html.slice(0, start) + block + html.slice(end + SIZE_END.length);
 }
@@ -93,8 +95,32 @@ async function main() {
   // The site ships its own copy of the minified library and shows its size.
   const lib = outputs[0][1];
   write(DOCS_LIB, lib);
-  write(DOCS_INDEX, injectSizes(read(DOCS_INDEX), lib.length, gzipSize(lib)));
-  console.log('docs/apt.min.js and docs/index.html sizes updated');
+  const page = await minifyPage(injectSizes(read(SITE_INDEX), lib.length, gzipSize(lib)));
+  write(DOCS_INDEX, page);
+  console.log(DOCS_INDEX.padEnd(22) + pad(page.length) + pad(gzipSize(page)));
+  const total = page.length + lib.length;
+  console.log('page budget: ' + thousands(total) + ' of 15,360 bytes (index.html + apt.min.js)');
+  if (total >= 15 * 1024) throw new Error('docs/ page is over the 15 KB budget');
+}
+
+// Minifies the site page: inline <script> with terser, <style> by collapsing
+// whitespace, then drops HTML comments and whitespace between tags.
+async function minifyPage(html) {
+  const scripts = [];
+  html = html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => {
+    scripts.push(code);
+    return '<script>@@' + (scripts.length - 1) + '@@</script>';
+  });
+  for (let i = 0; i < scripts.length; i++) {
+    const r = await minify(scripts[i], { compress: true, mangle: true, format: { comments: false } });
+    html = html.replace('@@' + i + '@@', () => r.code);
+  }
+  html = html.replace(/<style>([\s\S]*?)<\/style>/, (m, css) => '<style>' + css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s*\n\s*/g, '')
+    .replace(/\s*([{};,])\s*/g, '$1')
+    .replace(/;}/g, '}') + '</style>');
+  return html.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').trim() + '\n';
 }
 
 function pad(n) {

@@ -118,7 +118,7 @@ async function checkDocsPage(browser, baseUrl) {
   // (d) css() keeps the other inline styles
   await page.click('#set-colour');
   const style = await text(page, '#css-out');
-  check(style.includes('rebeccapurple') && style.includes('border') && style.includes('padding'), 'demo (d): css() wiped other inline styles: ' + style);
+  check(style.includes('violet') && style.includes('border') && style.includes('padding'), 'demo (d): css() wiped other inline styles: ' + style);
 
   // (e) on() and off()
   check((await text(page, '#count-out')) === '0', 'demo (e): counter should start at 0');
@@ -143,6 +143,19 @@ async function checkDocsPage(browser, baseUrl) {
   check(await page.evaluate(() => getComputedStyle(document.querySelector('#toggle-target')).display === 'none'), 'demo (h): $.fn.toggle did not hide the box');
   await page.click('#toggle-btn');
   check(await page.evaluate(() => getComputedStyle(document.querySelector('#toggle-target')).display !== 'none'), 'demo (h): $.fn.toggle did not show the box');
+
+  // Page weight: the HTML plus apt.min.js on disk stay under the 15 KB budget
+  const onDisk = ['index.html', 'apt.min.js'].reduce((s, f) => s + fs.statSync(path.join(ROOT, 'docs', f)).size, 0);
+  check(onDisk < 15 * 1024, 'budget: docs/index.html + apt.min.js is ' + onDisk + ' bytes, over 15 KB');
+
+  // SVG chart, count-up stats and live page-weight ring
+  check((await page.$$('#chart rect.bar')).length === 6, 'chart: expected 6 bars');
+  check(await page.evaluate(() => document.querySelector('#chart').classList.contains('on')), 'chart: bars not animated in');
+  await settle(page, () => [...document.querySelectorAll('.stat b')].every((b) => b.textContent === Number(b.dataset.n).toLocaleString('en-US')));
+  check(await page.evaluate(() => [...document.querySelectorAll('.stat b')].every((b) => b.textContent === Number(b.dataset.n).toLocaleString('en-US'))), 'stats: count-up did not reach final values');
+  await settle(page, () => parseFloat(document.querySelector('#pw').textContent) > 2);
+  const kb = await page.evaluate(() => parseFloat(document.querySelector('#pw').textContent));
+  check(kb > 2 && kb < 15, 'page weight: live measurement out of range: ' + kb + ' KB');
 
   // No horizontal overflow on a narrow phone
   await page.setViewportSize({ width: 360, height: 800 });
