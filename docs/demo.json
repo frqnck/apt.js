@@ -1,14 +1,1 @@
-{
-  "name": "apt.js",
-  "version": "2.0.0",
-  "features": [
-    "Selectors that return native Array methods",
-    "Element creation with $() and append()",
-    "Several classes in one addClass() call",
-    "css() keeps the other inline styles",
-    "Events with on() and off()",
-    "Ajax with $.ajax()",
-    "CSS and JS loading with $.src()",
-    "Extensions through $.fn"
-  ]
-}
+{"name":"apt.js","version":"2.0.0","features":["Array methods","$() and append()","Several classes","css() keeps styles","on() and off()","$.ajax()","External CSS + JS","$.fn plugins"],"assets":{"css":"https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.3.1/700.css","js":"https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.js"}}

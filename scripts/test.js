@@ -92,6 +92,13 @@ async function checkDocsPage(browser, baseUrl) {
     if (res.status() >= 400) errors.push('HTTP ' + res.status() + ' ' + res.url());
   });
 
+  // External hosts are stubbed so the checks run offline and deterministically.
+  const stub = (body, type) => (route) => route.fulfill({ status: 200, contentType: type, headers: { 'Access-Control-Allow-Origin': '*' }, body });
+  await page.route('https://api.github.com/**', stub('{"stargazers_count":42}', 'application/json'));
+  await page.route('https://api.npmjs.org/**', stub('{"downloads":1234}', 'application/json'));
+  await page.route('https://cdn.jsdelivr.net/**/*.css', stub('@font-face{font-family:"Space Grotesk";src:local("Arial")}', 'text/css'));
+  await page.route('https://cdn.jsdelivr.net/**/*.js', stub('window.confetti=function(){window.__confetti=(window.__confetti||0)+1}', 'application/javascript'));
+
   await page.goto(baseUrl + DOCS_PAGE, { waitUntil: 'load' });
   check(await page.evaluate(() => typeof window.Apt === 'function' && window.$ === window.Apt), 'window.Apt is not defined');
 
@@ -131,12 +138,17 @@ async function checkDocsPage(browser, baseUrl) {
   await page.click('#count-btn');
   check((await text(page, '#count-out')) === '2', 'demo (e): on() did not re-attach the listener');
 
-  // (g) $.src() loads CSS and JS together
+  // (f) live numbers from the GitHub and npm JSON APIs
+  await settle(page, () => document.querySelector('#stars').textContent === '42' && document.querySelector('#dl').textContent === '1,234');
+  check((await text(page, '#stars')) === '42', 'demo (f): GitHub stars not rendered');
+  check((await text(page, '#dl')) === '1,234', 'demo (f): npm downloads not rendered');
+
+  // (g) $.src() loads the external CSS and JS listed in demo.json
   await page.click('#src-btn');
   await settle(page, () => /success/.test(document.querySelector('#src-out').textContent));
   check((await text(page, '#src-out')).startsWith('success'), 'demo (g): $.src() did not report success');
-  check(await page.evaluate(() => window.aptDemoLoaded === true), 'demo (g): demo.js did not run');
-  check(await page.evaluate(() => getComputedStyle(document.querySelector('#src-out')).borderLeftWidth === '4px'), 'demo (g): demo.css did not apply');
+  check(await page.evaluate(() => window.__confetti === 1), 'demo (g): external JS did not run');
+  check(await page.evaluate(() => document.body.classList.contains('sg') && [...document.styleSheets].some((x) => /jsdelivr.*\.css/.test(x.href))), 'demo (g): external CSS not applied');
 
   // (h) $.fn extension
   await page.click('#toggle-btn');

@@ -98,8 +98,9 @@ async function main() {
   const page = await minifyPage(injectSizes(read(SITE_INDEX), lib.length, gzipSize(lib)));
   write(DOCS_INDEX, page);
   console.log(DOCS_INDEX.padEnd(22) + pad(page.length) + pad(gzipSize(page)));
-  const total = page.length + lib.length;
-  console.log('page budget: ' + thousands(total) + ' of 15,360 bytes (index.html + apt.min.js)');
+  // demo.json is fetched on load, so it counts too.
+  const total = page.length + lib.length + read('docs/demo.json').length;
+  console.log('page budget: ' + thousands(total) + ' of 15,360 bytes (index.html + apt.min.js + demo.json)');
   if (total >= 15 * 1024) throw new Error('docs/ page is over the 15 KB budget');
 }
 
