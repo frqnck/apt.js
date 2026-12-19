@@ -1,0 +1,64 @@
+name: pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      # The site is served from both the gh-pages root and gh-pages /docs,
+      # so everything is placed in both locations. The test pages use
+      # relative paths (../node_modules, ../src, ../dist), which resolve
+      # the same way from either copy.
+      - name: Assemble _site
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          mkdir -p _site/docs _site/node_modules
+          cp -R docs/. _site/
+          cp -R docs/. _site/docs/
+          for d in test src dist; do
+            cp -R "$d" "_site/$d"
+            cp -R "$d" "_site/docs/$d"
+          done
+          for m in qunit/qunit sinon/pkg; do
+            mkdir -p "_site/node_modules/$m" "_site/docs/node_modules/$m"
+            cp -R "node_modules/$m/." "_site/node_modules/$m/"
+            cp -R "node_modules/$m/." "_site/docs/node_modules/$m/"
+          done
+          touch _site/.nojekyll
+
+      # Publishes _site as one fresh orphan commit on gh-pages (force push).
+      - name: Publish to gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd _site
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Publish site from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

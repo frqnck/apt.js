@@ -27,3 +27,5 @@ sauce.json
 # Ignore BrowserStack files
 BrowserStackLocal
 browserstack-run.pid
+# Built site assembled by .github/workflows/pages.yml
+_site/
