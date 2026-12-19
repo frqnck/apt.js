@@ -1,0 +1,38 @@
+<h1>Changelog</h1>
+<h2>2.0.0</h2>
+<p>Apt.js 2.0 targets modern browsers. Internet Explorer (11 and below) is no longer supported; use the 0.1.x releases for old browsers.</p>
+<h3>MCP Apps</h3>
+<p>Apt.js is now positioned as the smallest way to write an MCP App with no bundler.</p>
+<ul>
+<li>New <code>src/extra/apt-mcp.js</code> / <code>dist/apt-mcp.min.js</code> (0.8 KB gzipped): <code>$.mcp(appInfo)</code> speaks the MCP Apps protocol (<code>2026-01-26</code>) over <code>postMessage</code>: the <code>ui/initialize</code> handshake, tool input and results, <code>callTool</code>, <code>message</code>, <code>openLink</code>, host requests such as <code>ui/resource-teardown</code> (a handler that throws or rejects is answered with a JSON-RPC internal error), theme changes (<code>&lt;html data-theme&gt;</code>) and automatic <code>size-changed</code> reports.</li>
+<li>New <code>dist/mcp-app.html</code>: a single-file MCP App template with apt.js and <code>$.mcp</code> inlined.</li>
+<li>New <code>examples/node-server</code>: a minimal Node MCP server that serves the template as a <code>ui://</code> resource.</li>
+</ul>
+<h3>Modern packaging</h3>
+<ul>
+<li>ES modules: <code>dist/apt.mjs</code> (<code>import $ from &#39;apt.js&#39;</code>) and <code>dist/apt-mcp.mjs</code> (<code>import mcp from &#39;apt.js/mcp&#39;</code>), wired through <code>package.json</code> <code>exports</code>.</li>
+<li>TypeScript types in <code>types/</code>.</li>
+<li><code>$.ajax(url)</code> with no callback returns an awaitable request: it resolves with the response text and rejects with the XHR on an HTTP error.</li>
+<li><code>$.src(...files)</code> with no callback returns a promise that resolves to <code>true</code> when every file loaded, <code>false</code> otherwise; <code>.src()</code> on it chains another load.</li>
+<li>The build keeps the README&#39;s inline snippet and sizes in step with <code>dist/</code>.</li>
+</ul>
+<h3>Breaking changes</h3>
+<ul>
+<li>Dropped IE-only code paths: <code>$.legacy</code>, <code>attachEvent</code>/<code>detachEvent</code> fallbacks, and the IE <code>onreadystatechange</code> loader in <code>$.src()</code>.</li>
+<li>Removed <code>src/extra/apt-shims.js</code> and <code>dist/apt-shims.min.js</code> (ES5 shims). Use a polyfill if you need them.</li>
+<li>The build is now <code>npm run build</code> (Grunt and <code>build-dist.sh</code> are removed). <code>dist/</code> is still committed.</li>
+<li>Tests run with <code>npm test</code> (Playwright + headless Chromium) instead of Grunt/QUnit-on-CDN.</li>
+</ul>
+<h3>Bug fixes</h3>
+<ul>
+<li><code>$.src()</code>: each file now gets the right element type. Previously, in a single call mixing CSS and JS files, every file took the type of the first one.</li>
+<li><code>addClass()</code> / <code>removeClass()</code>: accept several space-separated class names.</li>
+<li><code>css()</code>: sets the property with <code>style.setProperty()</code>, so other inline styles are no longer wiped out.</li>
+<li><code>$(fn)</code>: while the document is loading, the function runs on <code>DOMContentLoaded</code> instead of being evaluated from a string with <code>setTimeout</code>. This works with closures and Content Security Policy.</li>
+</ul>
+<h3>Other</h3>
+<ul>
+<li><code>dist/apt.min.js</code> is smaller than 0.1.3 despite the new promise support (2724 to 2300 bytes raw, 1395 to 1125 bytes gzip).</li>
+<li><code>dist/apt-utils.min.js</code> is rebuilt with the 2.0.0 banner.</li>
+<li>GitHub Actions CI runs the build, checks that <code>dist/</code> is up to date, and runs the tests.</li>
+</ul>

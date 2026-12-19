@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My MCP App</title>
+<!--
+  A single-file MCP App, built with apt.js and $.mcp. No bundler, no SDK: serve this file as
+  the text of a ui:// resource (mimeType "text/html;profile=mcp-app") from an MCP server in any
+  language, and point a tool at it with _meta.ui.resourceUri. See examples/node-server.
+
+  apt.js and $.mcp are inlined below (about 3.2 KB minified), so the app needs no network
+  access and no CSP changes. Edit the CSS and the "Your app" script; leave the inlined code be.
+-->
+<style>
+html { background: #0b0d17; color: #e8eaf6; color-scheme: dark }
+[data-theme=light] { background: #f6f7fb; color: #15172b; color-scheme: light }
+/* No body margin, so the height reported to the host is the height you see */
+body { margin: 0; padding: 16px; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif }
+h1 { font-size: 16px; margin: 0 0 4px }
+small { opacity: .7 }
+pre { white-space: pre-wrap; margin: 10px 0; padding: 10px; border-radius: 8px; background: #8b5cf61a; font: 12px/1.5 ui-monospace, Menlo, monospace }
+button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid #8b5cf6; background: #8b5cf622; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent }
+button:active { transform: scale(.97) }
+.row { display: flex; gap: 8px; flex-wrap: wrap }
+</style>
+<!-- inline:apt -->
+<!-- inline:mcp -->
+</head>
+<body>
+<h1 id="title">My MCP App</h1>
+<small id="status">Connecting to the host…</small>
+<pre id="output">Waiting for a tool result.</pre>
+<div class="row">
+  <button id="again">Call the tool again</button>
+  <button id="tell">Tell the assistant</button>
+</div>
+<script>
+// ---- Your app -------------------------------------------------------------
+// $.mcp() connects to the host. Register handlers right away: the host sends the tool input
+// and result after the handshake. Everything else is plain apt.js.
+$(() => {
+  const app = $.mcp({ name: 'my-mcp-app', version: '1.0.0' });
+  let lastTool, lastArgs = {};
+
+  app.ready.then(r => {
+    lastTool = r.hostContext.toolInfo && r.hostContext.toolInfo.tool.name;
+    $('#status').html('Connected to ' + r.hostInfo.name + (lastTool ? ' · tool ' + lastTool : ''));
+  });
+
+  // The arguments the model called the tool with
+  app.on('ui/notifications/tool-input', p => { lastArgs = p.arguments || {}; });
+
+  // The tool result: show its text, or its structured content
+  const show = result => {
+    const text = (result.content || []).filter(c => c.type == 'text').map(c => c.text).join('\n');
+    $('#output').html('');
+    $('#output')[0].textContent = result.structuredContent ? JSON.stringify(result.structuredContent, null, 2) : text;
+  };
+  app.on('ui/notifications/tool-result', show);
+
+  // Ask the host to run the tool again (it proxies tools/call to your server)
+  $('#again').on('click', () => lastTool && app.callTool(lastTool, lastArgs).then(show));
+
+  // Add a message to the conversation, as the user
+  $('#tell').on('click', () => app.message('Here is what I see in the app: ' + $('#output')[0].textContent.slice(0, 200)));
+});
+</script>
+</body>
+</html>

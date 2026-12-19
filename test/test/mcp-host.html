@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MCP Apps host harness for dist/mcp-app.html</title>
+</head>
+<body>
+<!-- A minimal MCP Apps host, used by scripts/test.js to drive the single-file template
+     (apt.js + $.mcp) end to end. It records every message in window.__log. -->
+<iframe id="app" sandbox="allow-scripts" src="../dist/mcp-app.html" style="width:520px;height:120px"></iframe>
+<script>
+window.__log = [];
+var frame = document.getElementById('app');
+
+function post(m) {
+  m.jsonrpc = '2.0';
+  __log.push(['out', m]);
+  frame.contentWindow.postMessage(m, '*');
+}
+
+addEventListener('message', function (e) {
+  if (e.source !== frame.contentWindow) return;
+  var m = e.data;
+  __log.push(['in', m]);
+  switch (m.method) {
+    case 'ui/initialize':
+      post({ id: m.id, result: {
+        protocolVersion: '2026-01-26',
+        hostInfo: { name: 'harness', version: '1.0.0' },
+        hostCapabilities: { serverTools: {}, message: { text: {} } },
+        hostContext: { theme: 'light', toolInfo: { tool: { name: 'echo' } } }
+      } });
+      break;
+    case 'ui/notifications/initialized':
+      post({ method: 'ui/notifications/tool-input', params: { arguments: { q: 'x' } } });
+      post({ method: 'ui/notifications/tool-result', params: { content: [{ type: 'text', text: 'hello from the tool' }] } });
+      // A host-to-app request: the app must answer it
+      post({ id: 'teardown-1', method: 'ui/resource-teardown', params: {} });
+      break;
+    case 'tools/call':
+      post({ id: m.id, result: { content: [{ type: 'text', text: 'called ' + m.params.name + ' ' + JSON.stringify(m.params.arguments) }] } });
+      break;
+    case 'ui/message':
+      post({ id: m.id, result: {} });
+      break;
+    case 'ui/notifications/size-changed':
+      frame.style.height = m.params.height + 'px';
+      break;
+  }
+});
+</script>
+</body>
+</html>

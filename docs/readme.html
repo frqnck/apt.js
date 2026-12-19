@@ -1,0 +1,232 @@
+<h1>🚀 Apt.js: the smallest way to write an MCP App with no bundler</h1>
+<p><a target="_blank" rel="noopener" href="https://badge.fury.io/js/apt.js"><img src="https://badge.fury.io/js/apt.js.svg" alt="npm version"></a></p>
+<h3>▶️ <a target="_blank" rel="noopener" href="https://frqnck.github.io/apt.js/docs/">Live site</a> · <a target="_blank" rel="noopener" href="https://frqnck.github.io/apt.js/docs/demos.html">Demos</a> · <a target="_blank" rel="noopener" href="https://frqnck.github.io/apt.js/docs/graphics.html">Canvas &amp; SVG</a> · <a target="_blank" rel="noopener" href="https://frqnck.github.io/apt.js/docs/mcp.html">MCP Apps example</a></h3>
+<p>An <a target="_blank" rel="noopener" href="https://github.com/modelcontextprotocol/ext-apps">MCP App</a> is a small HTML page that an MCP server hands to a chat host (Claude, ChatGPT, VS Code…), which renders it in a sandboxed iframe next to a tool&#39;s result. Apt.js lets you write that page as <strong>one HTML file, by hand, with no build step</strong>:</p>
+<ul>
+<li><strong><code>apt.min.js</code></strong> (<!-- size:apt -->1.1 KB gzipped<!-- /size -->): DOM selection and changes, events, a promise-friendly <code>$.ajax</code>, and a CSS/JS loader.</li>
+<li><strong><code>apt-mcp.min.js</code></strong> (<!-- size:mcp -->0.8 KB gzipped<!-- /size -->): <code>$.mcp()</code>, a client for the MCP Apps protocol (<code>2026-01-26</code>): the handshake, tool input and results, calling tools, posting messages, opening links, theme changes and auto-resize.</li>
+<li><strong><code>dist/mcp-app.html</code></strong>: a ready-to-edit single-file app with both inlined (about 7 KB). A server written in any language can return it as a string.</li>
+</ul>
+<p>For comparison, the official <code>@modelcontextprotocol/ext-apps</code> view SDK is about 12 KB gzipped plus its dependencies (70 KB gzipped as its self-contained bundle).</p>
+<h2>When not to use apt.js</h2>
+<p>Be honest with yourself about the size of what you are building:</p>
+<ul>
+<li><strong>A complex app</strong> (lots of state, many views, forms, charts): use the official <a target="_blank" rel="noopener" href="https://www.npmjs.com/package/@modelcontextprotocol/ext-apps"><code>@modelcontextprotocol/ext-apps</code></a> SDK with React, Svelte or Vue and a bundler. You get schema validation, older protocol versions, display modes, streaming tool input and a tested host bridge. <code>$.mcp()</code> covers the core protocol only, and you will have to follow spec changes yourself.</li>
+<li><strong>A general web page</strong>: modern browsers already give you <code>querySelectorAll</code>, <code>fetch</code>, <code>classList</code> and <code>addEventListener</code>. Plain JavaScript is fine; apt.js only makes it shorter.</li>
+</ul>
+<p>Apt.js fits the gap between the two: a small view for a tool result, written in minutes, served by a Python, Go or Node server that has no JavaScript toolchain.</p>
+<h2>MCP Apps quick start</h2>
+<ol>
+<li>Copy <a target="_blank" rel="noopener" href="https://github.com/frqnck/apt.js/blob/master/dist/mcp-app.html"><code>dist/mcp-app.html</code></a> (or <code>node_modules/apt.js/dist/mcp-app.html</code>) and edit the markup and the script at the bottom.</li>
+<li>Serve it from your MCP server as a <code>ui://</code> resource with the MIME type <code>text/html;profile=mcp-app</code>, and point your tool at it with <code>_meta.ui.resourceUri</code>. See <a target="_blank" rel="noopener" href="https://github.com/frqnck/apt.js/blob/master/examples/node-server"><code>examples/node-server</code></a> for a complete Node server in 30 lines.</li>
+<li>Call the tool from an MCP Apps host: the host renders the page and sends it the tool&#39;s input and result.</li>
+</ol>
+<p>The app side, inside the page:</p>
+<pre><code class="language-html">&lt;script&gt;/* apt.min.js + apt-mcp.min.js, inlined */&lt;/script&gt;
+&lt;pre id=&quot;out&quot;&gt;Waiting for the host…&lt;/pre&gt;
+&lt;button id=&quot;again&quot;&gt;Run again&lt;/button&gt;
+&lt;script&gt;
+  var app = $.mcp({ name: &#39;my-app&#39;, version: &#39;1.0.0&#39; });
+
+  app.on(&#39;ui/notifications/tool-result&#39;, function (result) {
+    $(&#39;#out&#39;).html(JSON.stringify(result.structuredContent, null, 2));
+  });
+
+  $(&#39;#again&#39;).on(&#39;click&#39;, function () {
+    app.callTool(&#39;echo&#39;, { text: &#39;again&#39; }).then(function (result) {
+      $(&#39;#out&#39;).html(result.content[0].text);
+    });
+  });
+
+  app.ready.then(function (init) { console.log(&#39;connected to&#39;, init.hostInfo.name) });
+&lt;/script&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th><code>$.mcp(appInfo, capabilities?)</code> returns</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>app.ready</code></td>
+<td>Promise of the host&#39;s <code>ui/initialize</code> result (host info, capabilities, context).</td>
+</tr>
+<tr>
+<td><code>app.context</code></td>
+<td>The host context, kept up to date. Its theme is applied as <code>&lt;html data-theme=&quot;light|dark&quot;&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>app.on(method, fn)</code></td>
+<td>Handles a host notification (<code>ui/notifications/tool-input</code>, <code>tool-result</code>, <code>tool-cancelled</code>…) or request (<code>ui/resource-teardown</code>); a request&#39;s reply is <code>fn</code>&#39;s return value or promise. Chainable.</td>
+</tr>
+<tr>
+<td><code>app.callTool(name, args)</code></td>
+<td><code>tools/call</code> through the host. Returns a promise of the tool result.</td>
+</tr>
+<tr>
+<td><code>app.message(text)</code></td>
+<td><code>ui/message</code>: adds a user message to the conversation.</td>
+</tr>
+<tr>
+<td><code>app.openLink(url)</code></td>
+<td><code>ui/open-link</code>: asks the host to open a URL.</td>
+</tr>
+<tr>
+<td><code>app.request(method, params)</code> / <code>app.notify(method, params)</code></td>
+<td>Any other JSON-RPC request or notification.</td>
+</tr>
+</tbody></table>
+<p>The page also reports its height to the host (<code>ui/notifications/size-changed</code>) whenever it changes.</p>
+<h2>Modern packaging</h2>
+<pre><code class="language-sh">npm install apt.js
+</code></pre>
+<pre><code class="language-js">import $ from &#39;apt.js&#39;;           // ES module; also sets globalThis.Apt
+import mcp from &#39;apt.js/mcp&#39;;     // the $.mcp client
+
+const text = await $.ajax(&#39;/data.json&#39;);            // no callback: awaitable, rejects on HTTP errors
+const ok = await $.src(&#39;theme.css&#39;, &#39;chart.js&#39;);    // no callback: resolves true when all files loaded
+</code></pre>
+<p>TypeScript types ship in <code>types/</code>. Classic <code>&lt;script&gt;</code> tags, the inline snippet below and the callback forms of <code>$.ajax(url, fn)</code> and <code>$.src(..., fn)</code> work as before.</p>
+<h2>Installation</h2>
+<blockquote>
+<p>Apt.js 2.0 targets modern browsers and no longer supports Internet Explorer (IE 11 and below). For older browsers use the 0.1.x releases.</p>
+</blockquote>
+<p>Embed <code>dist/apt.min.js</code> in the <code>&lt;head&gt;</code> of your page, below your CSS, or load it however you like. You can copy and paste this block:</p>
+<!-- snippet:start -->
+<pre><code class="language-html">&lt;script&gt;
+/*! apt.js v2.0.0 | MIT License | github.com/frqnck/apt.js */
+!function(n,t,e,i){function r(t,r,s,c){for(s=t&amp;&amp;t.nodeType?[t]:&quot;&quot;+t===t?/&lt;/.test(t)?((c=e.createElement(r||&quot;Ap&quot;)).innerHTML=t,c.children):(r&amp;&amp;i(r)[0]||e).querySelectorAll(t):t||n,c=s.length;c--;n.unshift.call(this,s[c]));}i=function(n,t){return/^f/.test(typeof n)?&quot;loading&quot;===e.readyState?e.addEventListener(&quot;DOMContentLoaded&quot;,n):n():new r(n,t)},r[t]=i[t]=i.fn=Array[t].slice(0),i.fn.each=function(t,e){return n.forEach.call(this,t,e),this},i.type=function(n){return n instanceof i?&quot;$&quot;:{}.toString.call(n).match(/\s([a-zA-Z]+)/)[1]},Apt=i,i.w=window,i.d=e,void 0===i.w.$&amp;&amp;(i.w.$=i),Apt.ajax=function(n,t,e,i,r){return i=new XMLHttpRequest,t||e||(r=new Promise(function(n,e){t=function(t,i,r){i?n(t):e(r)}}),i.then=r.then.bind(r)),i.open(e&amp;&amp;e.toUpperCase()||&quot;GET&quot;,n),i.onloadend=function(n,e){i.parse=JSON.parse.bind(0,n=i.response),e=i.status,t&amp;&amp;t(n,!e||e&gt;199&amp;&amp;e&lt;400,i)},e||i.send(),i},function(n){n.fn.on=function(n,t){return this.each(function(e){e.addEventListener(n,t,!1)})},n.fn.off=function(n,t){return this.each(function(e){e.removeEventListener(n,t,!1)})}}(Apt),function(n){n.fn.html=function(n){return 0 in arguments?this.each(function(t){t.innerHTML=n}):0 in this?this[0].innerHTML:&quot;&quot;},n.fn.addClass=function(n){return this.each(function(t){t.classList.add.apply(t.classList,n.split(/\s+/).filter(Boolean))})},n.fn.removeClass=function(n){return this.each(function(t){t.classList.remove.apply(t.classList,n.split(/\s+/).filter(Boolean))})},n.fn.css=function(n,t){return this.each(function(e){e.style.setProperty(n,t)})},n.fn.append=function(t){return t=&quot;$&quot;==n.type(t)?t[0]:t,this.each(function(n){n.appendChild(t)})}}(Apt),function(n){n.src=function(){var t=arguments,e=t.length,i=t[e-1],r=i.call,s=document,c=[];r&amp;&amp;e--;var o=r?0:new Promise(function(n){i=n,r=1});o&amp;&amp;(o.src=function(){return n.src.apply(n,arguments)});for(var a=function(n){this.success=&quot;error&quot;!==n.type,r&amp;&amp;! --e&amp;&amp;i(c.every(function(n){return n.success}))},f=0;f&lt;e;f++){var u=t[f],l=u.indexOf(&quot;.css&quot;)&gt;-1?&quot;link&quot;:&quot;script&quot;,p={link:{rel:&quot;stylesheet&quot;,href:u},script:{type:&quot;text/javascript&quot;,src:u,async:!0}};for(var h in c[f]=s.createElement(l),p[l])c[f][h]=p[l][h];c[f].onload=c[f].onerror=a,s.head.appendChild(c[f])}return o||this}}(Apt)}([],&quot;prototype&quot;,document);
+&lt;/script&gt;
+</code></pre>
+<!-- snippet:end --><p>Or source it from the unpkg CDN:</p>
+<pre><code>&lt;script src=&quot;https://unpkg.com/apt.js/dist/apt.min.js&quot;&gt;&lt;/script&gt;
+</code></pre>
+<blockquote>
+<p>Apt.js started in 2009 at Info.com, where it kept page payloads to a few KBs with non-blocking loading. <strong>Apt</strong> stands for &quot;Array Prototype Touchdown&quot; 🏈</p>
+</blockquote>
+<h2>Usage</h2>
+<pre><code class="language-html">&lt;script&gt; // (below $ === Apt)
+  $(function(){ // wait for the DOM to ready
+
+    // Apply a native JavaScript method to a collection. 
+    $(&#39;ul li&#39;).push($(&#39;&lt;li class=&quot;bar&quot;/&gt;&#39;)[0]);
+
+    // Load some files asynchronously then run a callback
+    $.src(&#39;my.css&#39;, &#39;my.js&#39;, function(success){});
+    // ...or, without a callback, await it
+    $.src(&#39;my.css&#39;, &#39;my.js&#39;).then(function(success){});
+
+    // Extend/add a new method using `Apt.fn`
+    $.fn.toggle = function () {
+      return this.each(function (e) {
+        e.style.display=e.style.display==&#39;none&#39;?&#39;&#39;:&#39;none&#39;;
+      })
+    }
+  
+  // then use as follow..
+  $(&#39;ul li.bar&#39;).toggle();
+});
+&lt;/script&gt;
+</code></pre>
+<p>Above we use the shorthand <code>$</code> to invoke <code>Apt</code>. Apt does not provide jQuery-like boilerplate methods, but rather exposes the <a target="_blank" rel="noopener" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array">native JavaScript Array methods</a> to keep the code base light, speedy and portable.</p>
+<h3>Canvas and SVG</h3>
+<h3>▶️ <a target="_blank" rel="noopener" href="https://frqnck.github.io/apt.js/docs/graphics.html">Live: Canvas and SVG</a></h3>
+<p>Apt.js works the same on SVG and canvas elements. The <a target="_blank" rel="noopener" href="https://frqnck.github.io/apt.js/docs/graphics.html">Graphics page</a> has an SVG playground (tap to add circles, drag to move them, save as <code>.svg</code>) and an animated canvas flow field (pointer interaction, save as <code>.png</code>), and can paint the SVG into the canvas. Its source is <a target="_blank" rel="noopener" href="https://github.com/frqnck/apt.js/blob/master/site/graphics.html"><code>site/graphics.html</code></a>. The key points:</p>
+<pre><code class="language-js">// SVG elements need their namespace: $(&#39;&lt;circle&gt;&#39;) would make an HTML element.
+// Create them with createElementNS and wrap them; a 3-line plugin adds attr().
+$.fn.attr = function (a) {
+  return this.each(function (e) { for (var k in a) e.setAttribute(k, a[k]) });
+};
+var svgEl = function (tag, a) {
+  return $(document.createElementNS(&#39;http://www.w3.org/2000/svg&#39;, tag)).attr(a);
+};
+
+$(&#39;#svg&#39;).append(svgEl(&#39;circle&#39;, { cx: 50, cy: 50, r: 20, fill: &#39;tomato&#39; }));
+
+// SVG collections are Arrays too
+$(&#39;#svg circle&#39;).filter(function (c) { return c.getAttribute(&#39;r&#39;) &lt; 15 })
+  .forEach(function (c) { c.remove() });
+
+// Canvas: apt.js wires the events, the 2D context does the drawing
+var g = $(&#39;#cv&#39;)[0].getContext(&#39;2d&#39;);
+$(&#39;#cv&#39;).on(&#39;pointermove&#39;, function (e) { g.fillRect(e.offsetX, e.offsetY, 2, 2) });
+</code></pre>
+<h2>Apt modules</h2>
+<h3>Bundle with <code>apt.js</code></h3>
+<details><summary><b>Core</b> - Provides the `Apt()` core objet/selector (and if free, it will also use the `$` shortand).</summary><p><pre><code class="language-js">`Apt()`	// Core `Apt` selector object returns a collection.
+`$`	// Alias of `Apt` if global `$` is free - jQuery like!
+`$.fn`	// to extend Apt prototype.
+</code></pre>
+<pre><code class="language-js">`$.type()`	// Returns type
+`$(&quot;ul li&quot;).each(...);`	// Iterare over the collection of items.
+</code></pre>
+<pre><code class="language-js">- `$().push(el)` // Adds one or more elements to the end, and returns the new length of the collection.
+- `$().pop(el)` // Removes and returns the last element from the collection.
+- `$().shift(el)` // Same as pop() but from the beginning.
+- `$().unshift(el)` // Same as push() but from the beginning.
+- `$().slice(0,1)` // Extracts a section, returns a new.
+- `$().slice(0,1,el)` // Add/remove from specific location.
+- `$().sort()`  // Sorts
+- `$().reverse()` // Reverses
+- `$().concat()`  // Joins 2 or more
+- `$().join()`  // Joins all elements into a string
+- and the usual `unique()`, `reduce()`, `indexOf()`, `filter()`, `some()`, `map()`, `every()`, ...
+</code></pre>
+</p></details><details><summary><b>Src</b> - Load any files (e.g. CSS, JS and JSON/JSONP) asynchronously – just like RequireJS</summary><p><pre><code class="language-js">$.src(&quot;/my_styles.css&quot;, &quot;/my_scripts.js&quot;, &quot;...&quot;);
+$.src(&quot;/my_scripts.jsonp&quot;);
+</code></pre>
+<p>A callback can also be used as the last argument. This will be run after the script/stylesheet has finished loading.</p>
+<pre><code class="language-js">$.src(&quot;/my_scripts.js&quot;, function(success) { console.log(&quot;success == true, successfully loaded&quot;) } );
+$.src(&quot;/my_styles.css&quot;, &quot;/my_scripts.js&quot;, &quot;...&quot;, function(success) {} );
+</code></pre>
+</p></details><details><summary><b>Event</b> - Event handling.</summary><p><pre><code class="language-js">var callback = function(event){ console.log(event); }
+$(&quot;div .link&quot;).on(&#39;mouseover&#39;, callback);
+$(&quot;div .link&quot;).off(&#39;mouseover&#39;, callback);
+</code></pre>
+</p></details><details><summary><b>DOM</b> - DOM methods.</summary><p><pre><code class="language-js">var h = &quot;Some &lt;b&gt;HTML&lt;/b&gt;&quot;;
+$(&#39;h1&#39;).html(h);
+var out =$(&#39;h1&#39;).html(); // -&gt; out == h
+</code></pre>
+<pre><code class="language-js">$(&#39;ul li&#39;).addClass(&#39;foo&#39;);
+$(&#39;ul li&#39;).removeClass(&#39;bar&#39;);
+</code></pre>
+<pre><code class="language-js">$(&#39;.offers&#39;).css(&#39;display&#39;, &#39;none&#39;);
+$(&#39;.offers&#39;).css(&#39;background-color&#39;, &#39;red&#39;); // hyphenated CSS property names
+</code></pre>
+<p><code>css()</code> sets inline styles only and keeps any other inline style already on the element.</p>
+</p></details><details><summary><b>Ajax</b> - Ajax/XMLHttpRequest loader.</summary><p><pre><code class="language-js">var callback = function(data, success, xhr){ console.log(data, success, xhr); }
+$.ajax(&#39;https://api.github.com/users/frqnck&#39;, callback); // GET by default
+
+var api = $.ajax(&#39;https://api.github.com/users/frqnck&#39;, callback, &#39;post&#39;);
+api.send(&quot;foo=bar&amp;buz=bar&quot;); 
+</code></pre>
+</p></details><h3>Additional extras</h3>
+<details><summary><b>Utils</b> (apt-utils.js, `dist/apt-utils.min.js`) - collection of small, helpful utilities for common tasks.</summary><p><pre><code class="language-js">$.getUrlVars();     	//
+$.getCookie(&#39;name&#39;);	//
+$.rmTags(html);		//
+</code></pre>
+<pre><code class="language-js">var tpl = &quot;Template {0} - {1}&quot;;
+tpl.format(&quot;foo&quot;, &quot;bar&quot;);  // 
+</code></pre>
+</p></details><h2>Test suite</h2>
+<p>The code is covered by extensive unit testing.</p>
+<h3>▶️ <a target="_blank" rel="noopener" href="https://frqnck.github.io/apt.js/docs/test/index.html">Test right from your Web browser</a></h3>
+<h3>Local automated test</h3>
+<p>The tests run QUnit in headless Chromium via <a target="_blank" rel="noopener" href="https://playwright.dev">Playwright</a>, against both <code>src/</code> and <code>dist/apt.min.js</code>.</p>
+<pre><code class="language-sh">$ npm install
+$ npm test
+</code></pre>
+<p><code>npm test</code> also needs a Chromium binary. Run <code>npx playwright install chromium</code> to fetch one, or point <code>CHROMIUM_PATH</code> at an existing Chromium/Chrome executable:</p>
+<pre><code class="language-sh">$ CHROMIUM_PATH=/path/to/chrome npm test
+</code></pre>
+<h3>Build</h3>
+<p><code>dist/</code> is generated from <code>src/</code> and committed to the repository. After changing <code>src/</code>, run:</p>
+<pre><code class="language-sh">$ npm run build
+</code></pre>
+<p>This writes <code>dist/apt.js</code>, <code>dist/apt.min.js</code> (the file <code>unpkg</code> and <code>main</code> point to), <code>dist/apt-utils.min.js</code>, <code>dist/apt-mcp.min.js</code>, the ES modules <code>dist/apt.mjs</code> and <code>dist/apt-mcp.mjs</code>, and the MCP App template <code>dist/mcp-app.html</code>, and prints their sizes. It also keeps this README&#39;s inline snippet and sizes in step, and builds the site in <code>docs/</code> from its readable source in <code>site/</code>: the home page, the DOM demos, the Canvas and SVG page and the MCP Apps example, with the shared nav and footer injected, sizes injected, and CSS and inline JS minified. The README and changelog are rendered for the site&#39;s modal, and the in-browser test pages are generated in <code>docs/test/</code>. The build fails if any page plus the files it loads straight away reaches 15 KB. CI fails if the committed <code>dist/</code>, <code>docs/</code> or README is out of date.</p>
+<p>This package is also available as a <a target="_blank" rel="noopener" href="https://badge.fury.io/js/apt.js"><img src="https://badge.fury.io/js/apt.js.svg" alt="npm version"></a></p>
+<h2>Contribution</h2>
+<p>⇄ <em><a target="_blank" rel="noopener" href="https://github.com/frqnck/apt.js/blob/master///github.com/frqnck/apt-js/blob/master/.github/CONTRIBUTING.md">Pull requests</a></em> and ★ <em>Stars</em> are always welcome. For bugs and feature request, please <a target="_blank" rel="noopener" href="https://github.com/frqnck/apt.js/blob/master///github.com/frqnck/apt-js/issues/new">open an issue</a>.</p>
+<h2>License</h2>
+<p>This work is licensed under the MIT license – see the <a target="_blank" rel="noopener" href="https://github.com/frqnck/apt.js/blob/master/MIT-LICENSE">LICENSE</a> for the full details.<br>Copyright (c) 2009-2019 Franck Cassedanne</p>
