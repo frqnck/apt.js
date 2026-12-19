@@ -1,7 +1,7 @@
 # :rocket: Apt.js – a few bytes long in-browser library
 [![npm version](https://badge.fury.io/js/apt.js.svg)](https://badge.fury.io/js/apt.js)
 
-### :arrow_forward: [Live demo](https://frqnck.github.io/apt.js/)
+### :arrow_forward: [Live demo](https://frqnck.github.io/apt.js/docs/)
 
 Minimalist, fast, rather-slim and pretty concise JavaScript library. Provides the flavour of both *jQuery* and *RequireJS* without the payload. ***Small enough to be embedded in any first-byte***.
 
@@ -157,7 +157,7 @@ tpl.format("foo", "bar");  //
 
 The code is covered by extensive unit testing.
 
-### :arrow_forward: [Test right from your Web browser](https://frqnck.github.io/apt.js/test/index.html)
+### :arrow_forward: [Test right from your Web browser](https://frqnck.github.io/apt.js/docs/test/index.html)
 
 ### Local automated test
 
