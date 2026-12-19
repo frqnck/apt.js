@@ -1,5 +1,5 @@
 # :rocket: Apt.js – a few bytes long in-browser library
-[![npm version](https://badge.fury.io/js/apt.js.svg)](https://badge.fury.io/js/apt.js) [![BrowserStack Status](https://automate.browserstack.com/badge.svg?badge_key=WDVDRlpwUzVnMjdhaUtjM0M5bEV2NGFIeXZ3RzV2MFMyTitTMFFhWFdYcz0tLXpqMjJyMEFIZkVubTVNay85dWhLVGc9PQ==--2e22878759172776c2a2240c55edfef6981f09cc)](https://automate.browserstack.com/public-build/WDVDRlpwUzVnMjdhaUtjM0M5bEV2NGFIeXZ3RzV2MFMyTitTMFFhWFdYcz0tLXpqMjJyMEFIZkVubTVNay85dWhLVGc9PQ==--2e22878759172776c2a2240c55edfef6981f09cc)
+[![npm version](https://badge.fury.io/js/apt.js.svg)](https://badge.fury.io/js/apt.js)
 
 Minimalist, fast, rather-slim and pretty concise JavaScript library. Provides the flavour of both *jQuery* and *RequireJS* without the payload. ***Small enough to be embedded in any first-byte***.
 
@@ -7,20 +7,22 @@ Minimalist, fast, rather-slim and pretty concise JavaScript library. Provides th
 
 **Apt** stands for "Array Prototype Touchdown" :football:
 
-## Instalation
+## Installation
 
-Ideally, the content of `dist/apt.min.js` would be embedded right into the `<head>`of your page, below your CSS declaration however feel free to add it whichever way you want.
+> Apt.js 2.0 targets modern browsers and no longer supports Internet Explorer (IE 11 and below). For older browsers use the 0.1.x releases.
 
-You can also copy & paste the code block below: 
+Ideally, the content of `dist/apt.min.js` would be embedded right into the `<head>` of your page, below your CSS declaration however feel free to add it whichever way you want.
 
-```js
+You can also copy & paste the code block below:
+
+```html
 <script>
-/*! apt.js v0.1.3-2 | MIT License | github.com/frqnck/apt.js */
-!function(a,p,t,$){function s(e,n,s,r){for(r=(s=e&&e.nodeType?[e]:""+e===e?/</.test(e)?((r=t.createElement(n||"Ap")).innerHTML=e,r.children):(n&&$(n)[0]||t).querySelectorAll(e):e||a).length;r--;a.unshift.call(this,s[r]));}$=function(e,n){return/^f/.test(typeof e)?/in/.test(t.readyState)?setTimeout("$("+e+")",9):e():new s(e,n)},s[p]=$[p]=$.fn=Array[p].slice(0),$.fn.each=function(e,n){return a.forEach.call(this,e,n),this},$.type=function(e){return e instanceof $?"$":{}.toString.call(e).match(/\s([a-zA-Z]+)/)[1]},(Apt=$).w=window,$.d=t,void 0===$.w.$&&($.w.$=$),$.ajax=function(e,n,s,r){n=n||function(){};try{r=new XMLHttpRequest}catch(e){for(var a=[6,3],c=0;c<a.length;c++)try{r=new ActiveXObject("Msxml2.XMLHTTP."+a[c]+".0")}catch(e){continue}}return r.open(s&&s.toUpperCase()||"GET",e,!0),r.onreadystatechange=function(){4==(r=this).readyState&&0!=r.status&&n&&(r.parse=function(){return JSON.parse(r.responseText)},n(r.responseText,200<=r.status&&r.status<300,r))},s||r.send(),r},$.legacy=!$.w.addEventListener&&$.w.attachEvent;function n(e,t,n,s,p,r){return r="EventListener",e.each(function(a){a["add"+r]?a[s+r](t,n,!1):a[p+"tachEvent"]("on"+t,n)})}$.fn.on=function(t,e){return n(this,t,e,"add","at")},$.fn.off=function(t,e){return n(this,t,e,"remove","de")},$.fn.html=function(n){return 0 in arguments?this.each(function(e){e.innerHTML=n}):0 in this?this[0].innerHTML:""},$.fn.addClass=function(n){return this.each(function(e){e.classList?e.classList.add(n):e.n+=" "+n})},$.fn.removeClass=function(n){return this.each(function(e){e.classList?e.classList.remove(n):e.n=e.n.replace(new RegExp("(^|\\b)"+n.split(" ").join("|")+"(\\b|$)","gi")," ")})},$.fn.css=function(n,s){return n+=":",this.each(function(e){$.legacy?e.style.cssText=n+("inherit"==s?"block":s):e.setAttribute("style",n+s)})},$.fn.append=function(n){return n="$"==$.type(n)?n[0]:n,this.each(function(e){e.appendChild(n)})};$.src=function(){var e=arguments,n=e.length,s=e[n-1],r=s.call,c=document;r&&n--;function i(e){if(e?this.success="error"!==e.type:function(e,n){n=e.readyState,e.children,"loaded"==n&&"loading"==e.readyState&&(e.success=!1),/in/.test(e.readyState)||(e.success="complete"==n||null)}(this),null!==this.success&&r&&!--n)return s(o.every(function(e){return e.success}))}for(var o=[],u=0;u<n;u++){var f=e[u],l=l||(-1<f.indexOf(".css")?"link":"script"),h={link:{rel:"stylesheet",href:f},script:{type:"text/javascript",src:f,async:!0}};for(var d in o[u]=c.createElement(l),o[u].success=null,h[l])o[u][d]=h[l][d];c.attachEvent&&!c.addEventListener?o[u].onreadystatechange=i:(o[u].onload=o[u].onerror=i,$("head")[0].appendChild(o[u]))}return this}}([],"prototype",document);
+/*! apt.js v2.0.0 | MIT License | github.com/frqnck/apt.js */
+!function(n,t,e,r){function i(t,i,s,c){for(s=t&&t.nodeType?[t]:""+t===t?/</.test(t)?((c=e.createElement(i||"Ap")).innerHTML=t,c.children):(i&&r(i)[0]||e).querySelectorAll(t):t||n,c=s.length;c--;n.unshift.call(this,s[c]));}r=function(n,t){return/^f/.test(typeof n)?"loading"===e.readyState?e.addEventListener("DOMContentLoaded",n):n():new i(n,t)},i[t]=r[t]=r.fn=Array[t].slice(0),r.fn.each=function(t,e){return n.forEach.call(this,t,e),this},r.type=function(n){return n instanceof r?"$":{}.toString.call(n).match(/\s([a-zA-Z]+)/)[1]},Apt=r,r.w=window,r.d=e,void 0===r.w.$&&(r.w.$=r),Apt.ajax=function(n,t,e,r){return(r=new XMLHttpRequest).open(e&&e.toUpperCase()||"GET",n),r.onloadend=function(n,e){r.parse=JSON.parse.bind(0,n=r.response),e=r.status,t&&t(n,!e||e>199&&e<400,r)},e||r.send(),r},function(n){n.fn.on=function(n,t){return this.each(function(e){e.addEventListener(n,t,!1)})},n.fn.off=function(n,t){return this.each(function(e){e.removeEventListener(n,t,!1)})}}(Apt),function(n){n.fn.html=function(n){return 0 in arguments?this.each(function(t){t.innerHTML=n}):0 in this?this[0].innerHTML:""},n.fn.addClass=function(n){return this.each(function(t){t.classList.add.apply(t.classList,n.split(/\s+/).filter(Boolean))})},n.fn.removeClass=function(n){return this.each(function(t){t.classList.remove.apply(t.classList,n.split(/\s+/).filter(Boolean))})},n.fn.css=function(n,t){return this.each(function(e){e.style.setProperty(n,t)})},n.fn.append=function(t){return t="$"==n.type(t)?t[0]:t,this.each(function(n){n.appendChild(t)})}}(Apt),Apt.src=function(){var n=arguments,t=n.length,e=n[t-1],r=e.call,i=document,s=[];r&&t--;for(var c=function(n){this.success="error"!==n.type,r&&! --t&&e(s.every(function(n){return n.success}))},o=0;o<t;o++){var a=n[o],f=a.indexOf(".css")>-1?"link":"script",u={link:{rel:"stylesheet",href:a},script:{type:"text/javascript",src:a,async:!0}};for(var l in s[o]=i.createElement(f),u[f])s[o][l]=u[f][l];s[o].onload=s[o].onerror=c,i.head.appendChild(s[o])}return this}}([],"prototype",document);
 </script>
 ```
 
-Or, your can source it via unpkg CDN:
+Or, you can source it via unpkg CDN:
 ```
 <script src="https://unpkg.com/apt.js/dist/apt.min.js"></script>
 ```
@@ -90,7 +92,7 @@ $.src("/my_scripts.jsonp");
 A callback can also be used as the last argument. This will be run after the script/stylesheet has finished loading.
 ```js
 $.src("/my_scripts.js", function(success) { console.log("success == true, successfully loaded") } );
-$.src("/my_styles.css", "/my_scripts.jss", "...", function(success) {} );
+$.src("/my_styles.css", "/my_scripts.js", "...", function(success) {} );
 ```
 
 </p></details>
@@ -117,7 +119,9 @@ $('ul li').removeClass('bar');
 ```
 ```js
 $('.offers').css('display', 'none');
+$('.offers').css('background-color', 'red'); // hyphenated CSS property names
 ```
+`css()` sets inline styles only and keeps any other inline style already on the element.
 </p></details>
 
 <details><summary><b>Ajax</b> - Ajax/XMLHttpRequest loader.</summary><p>
@@ -131,9 +135,9 @@ api.send("foo=bar&buz=bar");
 ```
 </p></details>
 
-### Additionals extra
+### Additional extras
 
-<details><summary><b>Utils</b> (apt-utils.js) - collection of small, helpful utilities for common tasks.</summary><p>
+<details><summary><b>Utils</b> (apt-utils.js, `dist/apt-utils.min.js`) - collection of small, helpful utilities for common tasks.</summary><p>
 
 ```js
 $.getUrlVars();     	//
@@ -142,23 +146,10 @@ $.rmTags(html);		//
 ```
 ```js
 var tpl = "Template {0} - {1}";
-tpl.format(""foo", "bar");  // 
+tpl.format("foo", "bar");  // 
 ```
 </p></details>
 
-<details>
-	<summary><b>Shims</b> (apt-utils.js) - ECMAScript 5 compatibility shims for legacy browser; support IE8 and below including IE9 Quirk mode.</summary>
-
-```js
-- forEach()			- applies a callback to all the elements.
-- map()				- creates new array via callback.
-- every() 			- tests a callback against the elements
-- some()			- similar to every() but stop at first true!
-- filter()          - creates new array with the elements that pass the test.
-- indexOf			- returns the index of first matching element.
-- reduce() 			- Iteratively reduce the array to a single value using a callback.
-```
-</details>
 
 ## Test suite
 
@@ -168,19 +159,28 @@ The code is covered by extensive unit testing.
 
 ### Local automated test
 
-We use headless Chrome and PhantomJS to run automated testing. Installation is straight forward just run: 
+The tests run QUnit in headless Chromium via [Playwright](https://playwright.dev), against both `src/` and `dist/apt.min.js`.
 
 ~~~ sh
-$ yarn install
+$ npm install
+$ npm test
 ~~~
 
-To run the automated tests:
+`npm test` also needs a Chromium binary. Run `npx playwright install chromium` to fetch one, or point `CHROMIUM_PATH` at an existing Chromium/Chrome executable:
 
 ~~~ sh
-$ yarn test
+$ CHROMIUM_PATH=/path/to/chrome npm test
 ~~~
 
-You can replace `yarn` with `npm` if that's what rocks your boat.
+### Build
+
+`dist/` is generated from `src/` and committed to the repository. After changing `src/`, run:
+
+~~~ sh
+$ npm run build
+~~~
+
+This writes `dist/apt.js`, `dist/apt.min.js` (the file `unpkg` and `main` point to) and `dist/apt-utils.min.js`, and prints their sizes. CI fails if the committed `dist/` is out of date.
 
 This package is also available as a [![npm version](https://badge.fury.io/js/apt.js.svg)](https://badge.fury.io/js/apt.js)
 
@@ -191,4 +191,4 @@ This package is also available as a [![npm version](https://badge.fury.io/js/apt
 
 ## License
 
-This work is licensed under the MIT license – see the [LICENSE](MIT-LICENSE) for the full details.<br>Copyright (c) 2009-2018 Franck Cassedanne
+This work is licensed under the MIT license – see the [LICENSE](MIT-LICENSE) for the full details.<br>Copyright (c) 2009-2019 Franck Cassedanne

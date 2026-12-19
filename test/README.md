@@ -3,19 +3,28 @@
 ## Install and run tests
 
 ```sh
-$ yarn install
-$ yarn test
+$ npm install
+$ npm test
 ```
 
-QUnit is used for unit tests. You can also run the same comannds with `grunt` that what we use behind the scene.
+`npm test` runs the QUnit suites in headless Chromium (via Playwright) twice: once against the sources in `src/` (`test/index.html`) and once against the built `dist/apt.min.js` (`test/index-min.html`). It exits with a non-zero status if any assertion fails.
 
-## Linting
+Playwright needs a Chromium binary. Either run `npx playwright install chromium`, or set `CHROMIUM_PATH` to an existing Chrome/Chromium executable:
 
-```js
-$ yarn test
+```sh
+$ CHROMIUM_PATH=/path/to/chrome npm test
 ```
+
+QUnit and sinon are loaded from `node_modules`. The test pages are served by a small static server started by `scripts/test.js`, so the fixtures in `test/fixtures/` are fetched over HTTP.
+
+## Writing tests
+
+Suites live in `test/suites/`. Each `*.js` file is loaded by both test pages; the `if(from_src)` guards load the source files only when testing `src/`.
 
 ## Building dist files
-```js
-$ grunt build
+
+The `dist/` files used by `test/index-min.html` are built with:
+
+```sh
+$ npm run build
 ```
