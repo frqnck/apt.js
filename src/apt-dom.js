@@ -25,9 +25,7 @@
      */
     $.fn.addClass = function(n) {
         return this.each(function(e) {
-            e.classList
-            ? e.classList.add(n)
-            : e.n += ' ' + n;
+            e.classList.add(n);
         })
     }
 
@@ -39,9 +37,7 @@
      */
     $.fn.removeClass = function(n) {
         return this.each(function(e) {
-            e.classList
-            ? e.classList.remove(n)
-            : e.n = e.n.replace(new RegExp('(^|\\b)' + n.split(' ').join('|') + '(\\b|$)', 'gi'), ' ');
+            e.classList.remove(n);
         })
     }
 
@@ -53,11 +49,8 @@
      * @return {self}
      */
     $.fn.css = function(k, v) {
-        k = k + ":";        
         return this.each(function(e) {
-            $.legacy // TODO: remove legacy support?
-                ? e.style.cssText = k + (v == "inherit" ? "block" : v)
-                : e.setAttribute("style", k + v);
+            e.setAttribute("style", k + ":" + v);
         })
     }
 

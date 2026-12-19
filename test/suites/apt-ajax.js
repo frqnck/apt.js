@@ -143,26 +143,26 @@ var XMLHttpRequest;
 
   // ----------------------------------------------------------------------------
 
-  QUnit.test('Real life GET request to Github + setRequestHeader', function(assert) {
-
+  QUnit.test('Real GET request (no mock) to a local fixture', function(assert) {
     this.server.restore();
     var done = assert.async();
     assert.expect(5);
 
     var ajax_callback = function(raw_data, success, xhr) {
-      var data =  JSON.parse(raw_data);
-      assert.equal(data.name, 'Franck Cassedanne');
+      assert.equal(JSON.parse(raw_data).name, 'Apt');
       assert.equal(success, true);
       assert.equal(xhr.status, 200);
       assert.equal(xhr.requestBody, null);
-      assert.equal(JSON.stringify(xhr.parse()), JSON.stringify(data));
+      assert.deepEqual(xhr.parse(), { name: 'Apt' });
 
       done();
     };
 
-    var xhr = $.ajax('https://api.github.com/users/frqnck', ajax_callback, 'GET');
+    var xhr = $.ajax(basePath + '/fixtures/data.json', ajax_callback, 'GET');
     xhr.setRequestHeader("Content-Type","application/json;charset=UTF-8");
     xhr.send();
   });
+
+  // ----------------------------------------------------------------------------
 
 }());

@@ -120,14 +120,6 @@ QUnit.module('apt-dom', {
     assert.deepEqual(el[1].style.color, 'red');
   });
 
-  QUnit.test('css(), legacy mode', function(assert) {
-    $.legacy = true;
-    var el = $('<div id="x" />');
-    assert.deepEqual( el[0].id, 'x' );
-    el.css('color', 'red');
-    assert.deepEqual(el[0].style.color, 'red');
-  });
-
   QUnit.test('$().append() is chainable', function(assert) {
     var h = '<li>text</li>';
     $("#apt-fixtures ul").append($(h));
