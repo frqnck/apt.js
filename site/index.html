@@ -4,56 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>apt.js 2.0 · a few bytes long in-browser library</title>
-<style>
-:root{--bg:#0b0d17;--card:#141729;--line:#262a44;--fg:#e8eaf6;--mute:#a3a9cc;--a:#8b5cf6;--b:#22d3ee;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 560px at 50% -140px,#8b5cf640,#22d3ee12 55%,transparent 75%) no-repeat var(--bg);color:var(--fg)}
-header,main,footer{max-width:1080px;margin:auto;padding:0 20px}
-a{color:var(--b)}
-.g{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
-header{padding:64px 20px 8px;text-align:center}
-h1{font-size:clamp(3rem,10vw,5rem);margin:12px 0 4px;letter-spacing:-.04em;line-height:1}
-.lead{color:var(--mute);font-size:1.15rem;max-width:34em;margin:0 auto 26px}
-.tag{display:inline-block;font-size:.8rem;padding:3px 12px;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
-.btn{display:inline-block;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:.9rem;cursor:pointer;text-decoration:none}
-.p{background:linear-gradient(90deg,var(--a),var(--b));border:0;color:#0b0d17;font-weight:600}
-:focus-visible{outline:2px solid var(--b);outline-offset:2px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:inherit}.sb{justify-content:space-between;flex-wrap:nowrap}.sb pre{flex:1}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:44px;text-align:left}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
-.stat b{display:block;font-size:2.2rem;line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-.stat span,.sub,small{color:var(--mute)}
-section{margin:72px 0}
-h2{font-size:1.9rem;letter-spacing:-.02em;margin:0}
-.sub{margin:4px 0 24px}
-.two{display:grid;grid-template-columns:1.7fr 1fr;gap:16px}
-@media(max-width:780px){.two{grid-template-columns:1fr}}
-svg text{fill:var(--fg);font:14px system-ui,sans-serif}
-.bar{transform:scaleX(0);transform-box:fill-box;transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
-.on .bar{transform:none}
-#ring{transition:stroke-dasharray 1.4s cubic-bezier(.2,.8,.2,1)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px}
-h3{margin:0 0 2px;font-size:1rem}
-.sg h1,.sg h2,.sg .stat b{font-family:"Space Grotesk",system-ui}#live{gap:20px}#live b{font-size:1.4rem;color:var(--b)}
-h3 i{font-style:normal;color:var(--a);margin-right:6px}
-pre,.out,code{font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow:auto;margin:10px 0;color:#c4b5fd}
-.out{margin-top:10px;padding:8px 12px;border-radius:8px;background:var(--bg);color:var(--b);min-height:2.4em;overflow-wrap:anywhere}
-ul.c{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
-.c li{padding:1px 10px;border-radius:99px;border:1px solid var(--line);font-size:.8rem;color:var(--mute)}
-.box,#class-box{padding:10px 12px;border-radius:8px;border:1px solid var(--line);margin-top:10px;transition:.3s}
-.is-active{border-color:var(--b)}.highlight{background:#8b5cf62e}.rounded{border-radius:22px}
-footer{color:var(--mute);font-size:.85rem;padding:32px 20px 48px;border-top:1px solid var(--line)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
+<!-- nav:index -->
 <header>
-<svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="lg" x2="1" y2="1"><stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><rect width="72" height="72" rx="18" fill="url(#lg)"/><path d="M21 52l15-32 15 32M27 41h18" stroke="#0b0d17" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <h1><span class="g">apt.js</span></h1>
-<p><span class="tag">v2.0.0 · MIT · zero dependencies</span></p>
-<p class="lead">jQuery and RequireJS flavour without the payload: Array methods on every collection, events, Ajax and async loading.</p>
-<div class="row" style="justify-content:center"><a class="btn p" href="#demos">Try it live</a><a class="btn" href="https://github.com/frqnck/apt.js">GitHub</a><a class="btn" href="https://www.npmjs.com/package/apt.js">npm</a></div>
+<p class="lead">jQuery and RequireJS flavour without the payload: Array methods on every collection, events, Ajax and async loading. Every page of this site weighs less than jQuery’s license comment.</p>
+<div class="row" style="justify-content:center"><a class="btn p" href="demos.html">Live demos</a><a class="btn" href="mcp.html">MCP Apps example</a></div>
 <div class="stats">
 <!-- size:start --><div class="card stat"><b data-n="2088">2,088</b><span>bytes minified</span></div><div class="card stat"><b id="gz" data-n="1043">1,043</b><span>bytes gzipped</span></div><!-- size:end -->
 <div class="card stat"><b id="x" data-n="29">29</b><span>times smaller than jQuery</span></div>
@@ -70,55 +28,13 @@ footer{color:var(--mute);font-size:.85rem;padding:32px 20px 48px;border-top:1px 
 <h3>This whole page</h3><p class="sub" id="pw-note" style="margin:0"></p></div>
 </div>
 </section>
-<section id="demos">
-<h2>Live demos</h2>
-<p class="sub">Every control here runs on apt.js.</p>
-<div class="grid">
-<div class="card"><h3><i>01</i>Native Array methods</h3>
-<pre>$('#fruit li').filter(e => e.textContent.length > 4)
-  .map(e => e.textContent.toUpperCase()).reverse()</pre>
-<ul class="c" id="fruit"><li>Apple<li>Banana<li>Cherry<li>Date<li>Elderberry</ul>
-<div class="out" id="out-a"></div></div>
-<div class="card"><h3><i>02</i>Create and append</h3>
-<pre>$('#created-list').append($('&lt;li>Created with $()&lt;/li>'))</pre>
-<button class="btn" id="add-item">Append an item</button> <small id="created-count"></small>
-<ul class="c" id="created-list"><li>Existing<li>Items</ul></div>
-<div class="card"><h3><i>03</i>Several classes at once</h3>
-<pre>$('#class-box').addClass('is-active highlight rounded')</pre>
-<div class="row"><button class="btn" id="add-classes">Add three</button><button class="btn" id="remove-classes">Remove two</button></div>
-<div id="class-box">class="<span id="class-out"></span>"</div></div>
-<div class="card"><h3><i>04</i>css() keeps other styles</h3>
-<pre>$('#css-box').css('color', 'violet')</pre>
-<button class="btn" id="set-colour">Toggle colour</button>
-<div id="css-box" style="border:2px solid #8b5cf6;padding:10px 12px;border-radius:8px;margin-top:10px">Border, padding and radius stay put</div>
-<div class="out" id="css-out"></div></div>
-<div class="card"><h3><i>05</i>on() and off()</h3>
-<pre>$('#count-btn').on('click', count)
-$('#count-btn').off('click', count)</pre>
-<div class="row"><button class="btn p" id="count-btn">Click me</button><button class="btn" id="count-toggle" aria-pressed="true">Listener: on</button><b id="count-out" style="font-size:1.6rem;margin-left:auto">0</b></div></div>
-<div class="card"><h3><i>06</i>Consume JSON</h3>
-<pre>$.ajax('demo.json', (text, ok) => render(JSON.parse(text)))</pre>
-<div class="row" id="live"><small><b id="stars">–</b> GitHub stars</small><small><b id="dl">–</b> npm downloads/mo</small></div>
-<small id="json-status">Loading…</small>
-<ul class="c" id="json-list"></ul></div>
-<div class="card"><h3><i>07</i>Load external CSS and JS</h3>
-<pre>$.src(json.assets.css, json.assets.js, ok => confetti())</pre>
-<button class="btn p" id="src-btn" disabled>Load from jsDelivr</button>
-<div class="out" id="src-out">Font and confetti URLs come from demo.json</div></div>
-<div class="card"><h3><i>08</i>Extend with $.fn</h3>
-<pre>$.fn.toggle = function () {
-  return this.each(e => e.hidden = !e.hidden) }</pre>
-<button class="btn" id="toggle-btn">$('#toggle-target').toggle()</button>
-<div class="box" id="toggle-target">Now you see me</div></div>
-</div>
-</section>
 <section>
 <h2>Get it</h2>
 <p class="sub">Inline <code>apt.min.js</code> in your <code>&lt;head&gt;</code>, or use a CDN or npm. IE needs 0.1.x.</p>
 <div class="card"><div class="row sb"><pre>&lt;script src="https://unpkg.com/apt.js"&gt;&lt;/script&gt;</pre><button class="btn cp">Copy</button></div><div class="row sb"><pre>npm i apt.js</pre><button class="btn cp">Copy</button></div></div>
 </section>
 </main>
-<footer>apt.js 2.0.0 · MIT · © 2009–2026 Franck Cassedanne · <a href="https://github.com/frqnck/apt.js/blob/master/CHANGELOG.md">Changelog</a></footer>
+<!-- footer -->
 <script src="apt.min.js"></script>
 <script>
 $(() => {
@@ -153,80 +69,14 @@ $(() => {
   setTimeout(() => $('#chart').addClass('on'), 150);
 
   // Live page weight
-  const weigh = () => {
+  setTimeout(() => {
     const all = performance.getEntriesByType('navigation').concat(performance.getEntriesByType('resource'));
-    let bytes = all.reduce((s, e) => s + (e.decodedBodySize || 0), 0);
-    if (!bytes) bytes = document.documentElement.outerHTML.length;
+    let bytes = all.reduce((s, e) => s + (e.decodedBodySize || 0), 0) || document.documentElement.outerHTML.length;
     const kb = bytes / 1024;
     $('#ring')[0].setAttribute('stroke-dasharray', Math.min(1, kb / 15) * 402 + ' 403');
     count($('#pw')[0], kb, n => n.toFixed(1));
     $('#pw-note').html(`${fmt(bytes)} bytes, ${all.length} files: ${Math.round(kb / 15 * 100)}% of a 15 KB budget, measured live.`);
-  };
-  setTimeout(weigh, 300);
-
-  // 01 Array methods
-  $('#out-a').html($('#fruit li').filter(e => e.textContent.length > 4)
-    .map(e => e.textContent.toUpperCase()).reverse().join(', '));
-
-  // 02 Create and append
-  let n = 0;
-  const items = () => $('#created-count').html($('#created-list li').length + ' items');
-  items();
-  $('#add-item').on('click', () => { $('#created-list').append($('<li>Created with $() #' + ++n + '</li>')); items(); });
-
-  // 03 Classes
-  const cls = () => $('#class-out').html($('#class-box')[0].className);
-  cls();
-  $('#add-classes').on('click', () => { $('#class-box').addClass('is-active highlight rounded'); cls(); });
-  $('#remove-classes').on('click', () => { $('#class-box').removeClass('highlight rounded'); cls(); });
-
-  // 04 css()
-  let c = '';
-  const sty = () => $('#css-out').html($('#css-box')[0].getAttribute('style'));
-  sty();
-  $('#set-colour').on('click', () => { $('#css-box').css('color', c = c == 'violet' ? 'cyan' : 'violet'); sty(); });
-
-  // 05 on / off
-  let clicks = 0, live = true;
-  const tally = () => $('#count-out').html(++clicks);
-  $('#count-btn').on('click', tally);
-  $('#count-toggle').on('click', function () {
-    live = !live;
-    $('#count-btn')[live ? 'on' : 'off']('click', tally);
-    $(this).html('Listener: ' + (live ? 'on' : 'off'))[0].setAttribute('aria-pressed', live);
-  });
-
-  // 06 Consume JSON: the manifest, plus live numbers from two public APIs
-  let assets;
-  $.ajax('demo.json', (text, ok) => {
-    if (!ok) return $('#json-status').html('Could not load demo.json');
-    const d = JSON.parse(text);
-    assets = d.assets;
-    $('#src-btn')[0].disabled = false;
-    $('#json-status').html(`Loaded demo.json, ${text.length} bytes, ${d.features.length} features`);
-    d.features.forEach(f => $('#json-list').append($('<li></li>').html(f)));
-  });
-  const api = (url, id, pick) => $.ajax(url, (t, ok) => {
-    try { ok && count($(id)[0], pick(JSON.parse(t)), n => fmt(Math.round(n))) } catch (e) {}
-  });
-  api('https://api.github.com/repos/frqnck/apt.js', '#stars', j => j.stargazers_count);
-  api('https://api.npmjs.org/downloads/point/last-month/apt.js', '#dl', j => j.downloads);
-
-  // 07 Load external CSS and JS listed in the JSON
-  $('#src-btn').on('click', () => {
-    const t0 = performance.now();
-    $('#src-out').html('Loading…');
-    $.src(assets.css, assets.js, ok => {
-      if (!ok || !window.confetti) return $('#src-out').html('error: could not reach the CDN');
-      $('body').addClass('sg');
-      confetti({ particleCount: 140, spread: 80, origin: { y: .7 }, colors: ['#8b5cf6', '#22d3ee', '#e8eaf6'] });
-      $('#src-out').html(`success: font CSS + confetti JS in ${Math.round(performance.now() - t0)} ms`);
-    });
-  });
-
-  // 08 $.fn
-  $.fn.toggle = function () { return this.each(e => e.hidden = !e.hidden); };
-  $('#toggle-btn').on('click', () => $('#toggle-target').toggle());
+  }, 300);
 
   // Copy buttons
   $('.cp').on('click', function () {

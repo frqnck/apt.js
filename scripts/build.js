@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds dist/apt.js, dist/apt.min.js and dist/apt-utils.min.js from src/.
-// Also copies dist/apt.min.js to docs/ and builds docs/index.html from site/index.html:
-// sizes injected, inline script and style minified, whitespace between tags removed.
+// Also copies dist/apt.min.js to docs/ and builds the multi-page site in docs/ from site/:
+// nav and footer injected, sizes injected, CSS and inline scripts minified.
 'use strict';
 
 const fs = require('fs');
@@ -17,8 +17,6 @@ const BANNER = '/*! apt.js v' + pkg.version + ' | ' + pkg.license + ' License | 
 const MODULES = ['apt-core', 'apt-ajax', 'apt-event', 'apt-dom', 'apt-src'];
 
 const DOCS_LIB = 'docs/apt.min.js';
-const DOCS_INDEX = 'docs/index.html';
-const SITE_INDEX = 'site/index.html';
 const SIZE_START = '<!-- size:start -->';
 const SIZE_END = '<!-- size:end -->';
 
@@ -32,7 +30,7 @@ const thousands = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 function injectSizes(html, raw, gz) {
   const start = html.indexOf(SIZE_START);
   const end = html.indexOf(SIZE_END);
-  if (start < 0 || end < start) throw new Error(DOCS_INDEX + ': missing size placeholder');
+  if (start < 0 || end < start) throw new Error('site/index.html: missing size placeholder');
   const block =
     SIZE_START +
     '<div class="card stat"><b data-n="' + raw + '">' + thousands(raw) + '</b><span>bytes minified</span></div>' +
@@ -95,13 +93,57 @@ async function main() {
   // The site ships its own copy of the minified library and shows its size.
   const lib = outputs[0][1];
   write(DOCS_LIB, lib);
-  const page = await minifyPage(injectSizes(read(SITE_INDEX), lib.length, gzipSize(lib)));
-  write(DOCS_INDEX, page);
-  console.log(DOCS_INDEX.padEnd(22) + pad(page.length) + pad(gzipSize(page)));
-  // demo.json is fetched on load, so it counts too.
-  const total = page.length + lib.length + read('docs/demo.json').length;
-  console.log('page budget: ' + thousands(total) + ' of 15,360 bytes (index.html + apt.min.js + demo.json)');
-  if (total >= 15 * 1024) throw new Error('docs/ page is over the 15 KB budget');
+  await buildSite(lib);
+}
+
+// The site's pages: source in site/, minified output in docs/. Each page with the
+// files it loads straight away (stylesheet, library, data, embedded app) must stay
+// under the 15 KB budget.
+const SITE_PAGES = [
+  ['index', 'Home', ['site.css', 'apt.min.js']],
+  ['demos', 'Demos', ['site.css', 'apt.min.js', 'demo.json']],
+  ['mcp', 'MCP Apps', ['site.css', 'apt.min.js', 'mcp-app.html']],
+  ['mcp-app', null, ['apt.min.js']],
+];
+const BUDGET = 15 * 1024;
+
+const nav = (current) => '<nav><div><a href="./"><svg width="24" height="24" viewBox="0 0 72 72" aria-hidden="true">' +
+  '<defs><linearGradient id="lg" x2="1" y2="1"><stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>' +
+  '<rect width="72" height="72" rx="18" fill="url(#lg)"/><path d="M21 52l15-32 15 32M27 41h18" stroke="#0b0d17" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>apt.js</a>' +
+  SITE_PAGES.filter((p) => p[1]).map(([name, label]) =>
+    '<a href="' + (name === 'index' ? './' : name + '.html') + '"' + (name === current ? ' aria-current="page"' : '') + '>' + label + '</a>').join('') +
+  '<a href="https://github.com/frqnck/apt.js">GitHub</a></div></nav>';
+
+const FOOTER = '<footer>apt.js ' + pkg.version + ' · MIT · © 2009–2026 Franck Cassedanne · ' +
+  '<a href="https://github.com/frqnck/apt.js/blob/master/CHANGELOG.md">Changelog</a></footer>';
+
+async function buildSite(lib) {
+  write('docs/site.css', minifyCss(read('site/site.css')) + '\n');
+  const pages = {};
+  for (const [name] of SITE_PAGES) {
+    let html = read('site/' + name + '.html')
+      .replace(/<!-- nav:(\w+) -->/, (m, current) => nav(current))
+      .replace('<!-- footer -->', FOOTER);
+    if (name === 'index') html = injectSizes(html, lib.length, gzipSize(lib));
+    pages[name] = await minifyPage(html);
+    write('docs/' + name + '.html', pages[name]);
+  }
+  console.log('\nsite page              page  + loads = total   (budget 15,360)');
+  for (const [name, , loads] of SITE_PAGES) {
+    const own = pages[name].length;
+    const total = loads.reduce((sum, f) => sum + fs.statSync(path.join(ROOT, 'docs', f)).size, own);
+    console.log(('docs/' + name + '.html').padEnd(22) + pad(own) + pad(total - own) + pad(total));
+    if (total >= BUDGET) throw new Error('docs/' + name + '.html is over the 15 KB budget');
+  }
+}
+
+function minifyCss(css) {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s*\n\s*/g, '')
+    .replace(/\s*([{};,])\s*/g, '$1')
+    .replace(/:\s+/g, ':')
+    .replace(/;}/g, '}');
 }
 
 // Minifies the site page: inline <script> with terser, <style> by collapsing
@@ -116,11 +158,7 @@ async function minifyPage(html) {
     const r = await minify(scripts[i], { compress: true, mangle: true, format: { comments: false } });
     html = html.replace('@@' + i + '@@', () => r.code);
   }
-  html = html.replace(/<style>([\s\S]*?)<\/style>/, (m, css) => '<style>' + css
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\s*\n\s*/g, '')
-    .replace(/\s*([{};,])\s*/g, '$1')
-    .replace(/;}/g, '}') + '</style>');
+  html = html.replace(/<style>([\s\S]*?)<\/style>/, (m, css) => '<style>' + minifyCss(css) + '</style>');
   return html.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').trim() + '\n';
 }
 

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Size report · an MCP App built with apt.js</title>
+<style>
+html { background: #0b0d17; color: #e8eaf6; color-scheme: dark }
+.light { background: #f4f5fb; color: #1a1c2e; color-scheme: light }
+body { margin: 0; padding: 14px 16px; font: 14px/1.5 system-ui, sans-serif }
+h1 { font-size: 15px; margin: 0 }
+small { opacity: .75 }
+svg { margin: 8px 0; max-width: 460px; display: block }
+svg text { fill: currentColor; font: 12px system-ui, sans-serif }
+button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; border: 1px solid #8b5cf6; background: #8b5cf622; color: inherit; cursor: pointer }
+div { display: flex; gap: 8px; flex-wrap: wrap }
+</style>
+</head>
+<body>
+<h1>Library size report</h1>
+<small id="st">Waiting for the host…</small>
+<svg id="ch" width="100%" viewBox="0 0 340 0" role="img" aria-label="Library sizes"></svg>
+<div><button id="gz">Show minified</button><button id="ask">Ask about apt.js</button><button id="gh">Open on GitHub</button></div>
+<script src="apt.min.js"></script>
+<script>
+// A minimal MCP Apps view: JSON-RPC 2.0 over postMessage with the host (window.parent),
+// following @modelcontextprotocol/ext-apps protocol version 2026-01-26.
+$(() => {
+  let id = 0, gzip = true;
+  const pending = {},
+    send = m => parent.postMessage(Object.assign({ jsonrpc: '2.0' }, m), '*'),
+    request = (method, params) => new Promise(ok => { pending[++id] = ok; send({ id, method, params }); }),
+    notify = (method, params) => send({ method, params }),
+    theme = t => t && $('html')[t == 'light' ? 'addClass' : 'removeClass']('light');
+
+  // Draw the tool result as an SVG bar chart
+  const render = r => {
+    const libs = r.structuredContent.libs, max = Math.max(...libs.map(l => l[1]));
+    let s = '';
+    libs.forEach(([n, b], i) => {
+      const w = Math.max(3, b / max * 175), y = i * 30;
+      s += `<text y="${y + 17}">${n}</text><rect x="80" y="${y + 5}" width="${w}" height="16" rx="4" fill="${n == 'apt.js' ? '#22d3ee' : '#8b5cf6'}"/><text x="${86 + w}" y="${y + 17}">${(b / 1024).toFixed(1)} KB</text>`;
+    });
+    $('#ch').html(s)[0].setAttribute('viewBox', '0 0 340 ' + libs.length * 30);
+    $('#st').html(r.content[0].text);
+  };
+
+  // Tell the host our height whenever it changes, so it can size the iframe
+  new ResizeObserver(() => notify('ui/notifications/size-changed', { height: document.body.offsetHeight })).observe(document.body);
+
+  const on = {
+    'ui/notifications/tool-input': p => $('#st').html('Comparing ' + p.arguments.libraries.join(', ') + '…'),
+    'ui/notifications/tool-result': render,
+    'ui/notifications/host-context-changed': p => theme(p.theme)
+  };
+
+  addEventListener('message', e => {
+    const m = e.data;
+    if (e.source != parent || !m || m.jsonrpc != '2.0') return;
+    if (m.id in pending && !m.method) { pending[m.id](m.result); delete pending[m.id]; }
+    else if (on[m.method]) on[m.method](m.params);
+  });
+
+  request('ui/initialize', { appInfo: { name: 'apt-size-report', version: '1.0.0' }, appCapabilities: {}, protocolVersion: '2026-01-26' })
+    .then(r => { theme(r.hostContext.theme); $('#st').html('Connected to ' + r.hostInfo.name); notify('ui/notifications/initialized', {}); });
+
+  $('#gz').on('click', function () {
+    gzip = !gzip;
+    $(this).html(gzip ? 'Show minified' : 'Show gzipped');
+    request('tools/call', { name: 'compare_sizes', arguments: { libraries: ['jQuery', 'Zepto', 'Umbrella', 'apt.js'], gzip } }).then(render);
+  });
+  $('#ask').on('click', () => request('ui/message', { role: 'user', content: [{ type: 'text', text: 'Why is apt.js so small?' }] }));
+  $('#gh').on('click', () => request('ui/open-link', { url: 'https://github.com/frqnck/apt.js' }));
+});
+</script>
+</body>
+</html>

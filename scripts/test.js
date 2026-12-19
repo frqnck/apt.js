@@ -66,11 +66,11 @@ async function runPage(browser, baseUrl, pagePath) {
   };
 }
 
-const DOCS_PAGE = '/docs/index.html';
+const SITE_PAGES = ['index', 'demos', 'mcp'];
 const SCREENSHOT = process.env.SCREENSHOT === '1';
 const SCREENSHOT_DIR = process.env.SCREENSHOT_DIR || os.tmpdir();
 
-// Opens docs/index.html and checks that the page runs cleanly and every demo works.
+// Opens each page of the docs/ site and checks that it runs cleanly and every demo works.
 async function checkDocsPage(browser, baseUrl) {
   const failures = [];
   const errors = [];
@@ -99,8 +99,44 @@ async function checkDocsPage(browser, baseUrl) {
   await page.route('https://cdn.jsdelivr.net/**/*.css', stub('@font-face{font-family:"Space Grotesk";src:local("Arial")}', 'text/css'));
   await page.route('https://cdn.jsdelivr.net/**/*.js', stub('window.confetti=function(){window.__confetti=(window.__confetti||0)+1}', 'application/javascript'));
 
-  await page.goto(baseUrl + DOCS_PAGE, { waitUntil: 'load' });
-  check(await page.evaluate(() => typeof window.Apt === 'function' && window.$ === window.Apt), 'window.Apt is not defined');
+  const noOverflow = async (name) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), name + ': horizontal overflow at 360px');
+    await page.setViewportSize({ width: 1280, height: 800 });
+  };
+  const shoot = async (name) => {
+    if (!SCREENSHOT) return;
+    fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'site-' + name + '.png'), fullPage: true });
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'site-' + name + '-mobile.png'), fullPage: true });
+    await page.setViewportSize({ width: 1280, height: 800 });
+  };
+
+  // Every page: apt.js loaded, the shared nav marks the current page
+  for (const name of SITE_PAGES) {
+    await page.goto(baseUrl + '/docs/' + name + '.html', { waitUntil: 'load' });
+    check(await page.evaluate(() => typeof window.Apt === 'function' && window.$ === window.Apt), name + ': window.Apt is not defined');
+    check((await page.$$('nav a')).length === 5, name + ': nav should have 5 links');
+    check((await page.getAttribute('nav a[aria-current]', 'href')) === (name === 'index' ? './' : name + '.html'), name + ': nav does not mark the current page');
+  }
+
+  // Home: SVG chart, count-up stats and live page-weight ring
+  await page.goto(baseUrl + '/docs/index.html', { waitUntil: 'load' });
+  check((await page.$$('#chart rect.bar')).length === 6, 'chart: expected 6 bars');
+  await settle(page, () => document.querySelector('#chart').classList.contains('on'));
+  check(await page.evaluate(() => document.querySelector('#chart').classList.contains('on')), 'chart: bars not animated in');
+  await settle(page, () => [...document.querySelectorAll('.stat b')].every((b) => b.textContent === Number(b.dataset.n).toLocaleString('en-US')));
+  check(await page.evaluate(() => [...document.querySelectorAll('.stat b')].every((b) => b.textContent === Number(b.dataset.n).toLocaleString('en-US'))), 'stats: count-up did not reach final values');
+  await settle(page, () => parseFloat(document.querySelector('#pw').textContent) > 2);
+  const kb = await page.evaluate(() => parseFloat(document.querySelector('#pw').textContent));
+  check(kb > 2 && kb < 15, 'page weight: live measurement out of range: ' + kb + ' KB');
+
+  await noOverflow('home');
+  await shoot('home');
+
+  // Demos
+  await page.goto(baseUrl + '/docs/demos.html', { waitUntil: 'load' });
 
   // (f) $.ajax rendered demo.json
   await settle(page, () => document.querySelectorAll('#json-list li').length > 0);
@@ -156,33 +192,35 @@ async function checkDocsPage(browser, baseUrl) {
   await page.click('#toggle-btn');
   check(await page.evaluate(() => getComputedStyle(document.querySelector('#toggle-target')).display !== 'none'), 'demo (h): $.fn.toggle did not show the box');
 
-  // Page weight: the HTML plus apt.min.js on disk stay under the 15 KB budget
-  const onDisk = ['index.html', 'apt.min.js'].reduce((s, f) => s + fs.statSync(path.join(ROOT, 'docs', f)).size, 0);
-  check(onDisk < 15 * 1024, 'budget: docs/index.html + apt.min.js is ' + onDisk + ' bytes, over 15 KB');
+  await noOverflow('demos');
+  await shoot('demos');
 
-  // SVG chart, count-up stats and live page-weight ring
-  check((await page.$$('#chart rect.bar')).length === 6, 'chart: expected 6 bars');
-  check(await page.evaluate(() => document.querySelector('#chart').classList.contains('on')), 'chart: bars not animated in');
-  await settle(page, () => [...document.querySelectorAll('.stat b')].every((b) => b.textContent === Number(b.dataset.n).toLocaleString('en-US')));
-  check(await page.evaluate(() => [...document.querySelectorAll('.stat b')].every((b) => b.textContent === Number(b.dataset.n).toLocaleString('en-US'))), 'stats: count-up did not reach final values');
-  await settle(page, () => parseFloat(document.querySelector('#pw').textContent) > 2);
-  const kb = await page.evaluate(() => parseFloat(document.querySelector('#pw').textContent));
-  check(kb > 2 && kb < 15, 'page weight: live measurement out of range: ' + kb + ' KB');
-
-  // No horizontal overflow on a narrow phone
-  await page.setViewportSize({ width: 360, height: 800 });
-  check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'layout: horizontal overflow at 360px');
-
-  if (SCREENSHOT) {
-    fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
-    await page.setViewportSize({ width: 1280, height: 800 });
-    const desktop = path.join(SCREENSHOT_DIR, 'site.png');
-    await page.screenshot({ path: desktop, fullPage: true });
-    await page.setViewportSize({ width: 375, height: 800 });
-    const mobile = path.join(SCREENSHOT_DIR, 'site-mobile.png');
-    await page.screenshot({ path: mobile, fullPage: true });
-    console.log('  screenshots: ' + desktop + ', ' + mobile);
+  // MCP Apps: the host embeds mcp-app.html and they speak the MCP Apps protocol
+  await page.goto(baseUrl + '/docs/mcp.html', { waitUntil: 'load' });
+  const app = page.frameLocator('#app');
+  await settle(page, () => /tool-result/.test(document.querySelector('#log').textContent));
+  const logText = await text(page, '#log');
+  for (const m of ['ui/initialize', 'ui/notifications/initialized', 'ui/notifications/tool-input', 'ui/notifications/tool-result', 'ui/notifications/size-changed']) {
+    check(logText.includes(m), 'mcp: protocol log is missing ' + m);
   }
+  await app.locator('rect').first().waitFor({ timeout: 10000 }).catch(() => null);
+  check((await app.locator('rect').count()) === 4, 'mcp: app did not draw 4 bars from the tool result');
+  check((await app.locator('#st').textContent()).includes('29× smaller'), 'mcp: app did not show the tool result text');
+  check(await page.evaluate(() => parseInt(document.querySelector('#app').style.height, 10) > 150), 'mcp: host did not apply size-changed');
+  await page.waitForTimeout(400); // let the iframe finish its height transition
+  await app.locator('#gz').click();
+  await settle(page, () => /tools\/call/.test(document.querySelector('#log').textContent));
+  await page.waitForTimeout(200);
+  check((await app.locator('#st').textContent()).includes('minified'), 'mcp: tools/call round trip failed');
+  await app.locator('#ask').click();
+  await settle(page, () => /Why is apt.js so small/.test(document.querySelector('#chat').textContent));
+  check((await text(page, '#chat')).includes('Why is apt.js so small?'), 'mcp: ui/message did not reach the chat');
+  await page.click('#theme');
+  await page.waitForTimeout(200);
+  check(await app.locator('html.light').count() === 1, 'mcp: host-context-changed did not switch the app theme');
+  await noOverflow('mcp');
+  await shoot('mcp');
+  if (SCREENSHOT) console.log('  screenshots: ' + SCREENSHOT_DIR + '/site-*.png');
 
   await page.close();
   return { checks, failures, errors };
@@ -208,7 +246,7 @@ async function main() {
     }
 
     const d = await checkDocsPage(browser, baseUrl);
-    console.log('\ndocs/index.html (demos): ' + (d.checks - d.failures.length) + ' passed, ' + d.failures.length + ' failed (' + d.checks + ' checks)');
+    console.log('\ndocs/ site (home, demos, MCP Apps): ' + (d.checks - d.failures.length) + ' passed, ' + d.failures.length + ' failed (' + d.checks + ' checks)');
     for (const f of d.failures) console.log('  FAIL ' + f);
     for (const e of d.errors) console.log('  ERROR ' + e);
     if (d.failures.length > 0 || d.errors.length > 0) exitCode = 1;

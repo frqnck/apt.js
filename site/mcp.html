@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCP Apps example · apt.js</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<!-- nav:mcp -->
+<header>
+<h1><span class="g">MCP Apps</span></h1>
+<p class="lead">MCP servers can return an interactive UI with a tool result. Here a mock chat host embeds a real MCP App, built with apt.js, in a sandboxed iframe and talks to it over the MCP Apps protocol.</p>
+</header>
+<main>
+<section style="margin-top:32px">
+<div class="two">
+<div class="card chat" id="chat">
+<div class="msg me">How big is apt.js next to jQuery?</div>
+<div class="msg">Calling <code>compare_sizes</code> on the apt server…</div>
+<iframe id="app" src="mcp-app.html" sandbox="allow-scripts" title="Size report, an MCP App"></iframe>
+</div>
+<div class="card"><div class="row sb"><h3>Protocol log</h3><button class="btn" id="theme">Light host</button></div>
+<small>→ host to app · ← app to host. JSON-RPC 2.0 over postMessage.</small>
+<ul id="log"></ul></div>
+</div>
+</section>
+<section>
+<h2>On the server</h2>
+<p class="sub">The tool points at a <code>ui://</code> resource; the host fetches that HTML and renders it sandboxed. With <code>@modelcontextprotocol/ext-apps</code>:</p>
+<pre>import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE }
+  from '@modelcontextprotocol/ext-apps/server'
+
+registerAppTool(server, 'compare_sizes', {
+  description: 'Compare library sizes',
+  _meta: { ui: { resourceUri: 'ui://apt/size-report.html' } }
+}, compareSizes)
+
+registerAppResource(server, 'Size report', 'ui://apt/size-report.html', {},
+  async () => ({ contents: [{ uri: 'ui://apt/size-report.html',
+    mimeType: RESOURCE_MIME_TYPE, text: html }] }))</pre>
+<p class="sub">The view is <a href="mcp-app.html">mcp-app.html</a>: apt.js plus about 60 lines of glue, no SDK.</p>
+</section>
+</main>
+<!-- footer -->
+<script src="apt.min.js"></script>
+<script>
+// Runs at once (not on DOM-ready) so the listener is in place before the iframe says hello.
+{
+  const frame = $('#app')[0], args = { libraries: ['jQuery', 'Zepto', 'Umbrella', 'apt.js'], gzip: true },
+    sizes = { jQuery: [87533, 30209], Zepto: [26386, 9783], Umbrella: [8288, 2634], 'apt.js': [2088, 1043] };
+  let light = false;
+
+  // The "server side" of compare_sizes, run here so the demo works offline
+  const compareSizes = a => {
+    const libs = a.libraries.map(n => [n, sizes[n][a.gzip ? 1 : 0]]);
+    return {
+      content: [{ type: 'text', text: `apt.js is ${Math.round(libs[0][1] / libs[3][1])}× smaller than jQuery (${a.gzip ? 'gzipped' : 'minified'})` }],
+      structuredContent: { libs }
+    };
+  };
+
+  const log = (up, m) => $('#log').append($('<li' + (up ? ' class="up"' : '') + '></li>')
+    .html(`${up ? '←' : '→'} <b>${m.method || 'result #' + m.id}</b> ${JSON.stringify(m.params || m.result || {}).slice(0, 110).replace(/</g, '&lt;')}`));
+  const post = m => { m.jsonrpc = '2.0'; log(0, m); frame.contentWindow.postMessage(m, '*'); };
+  const reply = (id, result) => post({ id, result });
+  const say = (text, me) => $('#chat').append($('<div class="msg' + (me ? ' me' : '') + '"></div>').html(text));
+
+  const handle = {
+    'ui/initialize': () => ({
+      protocolVersion: '2026-01-26', hostInfo: { name: 'apt.js demo host', version: '1.0.0' },
+      hostCapabilities: { serverTools: {}, openLinks: {}, message: { text: {} } },
+      hostContext: { theme: 'dark', displayMode: 'inline', toolInfo: { tool: { name: 'compare_sizes' } } }
+    }),
+    'ui/notifications/initialized': () => {
+      post({ method: 'ui/notifications/tool-input', params: { arguments: args } });
+      setTimeout(() => post({ method: 'ui/notifications/tool-result', params: compareSizes(args) }), 700);
+    },
+    'tools/call': p => compareSizes(p.arguments),
+    'ui/message': p => {
+      say(p.content[0].text, 1);
+      setTimeout(() => say('It skips the boilerplate: collections are real Arrays, so the native methods do the work.'), 500);
+      return {};
+    },
+    'ui/open-link': p => (open(p.url, '_blank', 'noopener'), {}),
+    'ui/notifications/size-changed': p => { frame.style.height = p.height + 2 + 'px'; }
+  };
+
+  addEventListener('message', e => {
+    const m = e.data;
+    if (e.source != frame.contentWindow || !m || m.jsonrpc != '2.0') return;
+    log(1, m);
+    const r = handle[m.method] && handle[m.method](m.params);
+    if ('id' in m) reply(m.id, r || {});
+  });
+
+  $('#theme').on('click', function () {
+    light = !light;
+    $(this).html(light ? 'Dark host' : 'Light host');
+    post({ method: 'ui/notifications/host-context-changed', params: { theme: light ? 'light' : 'dark' } });
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+/* Shared by every page of the apt.js site. The build minifies it into docs/site.css. */
+@view-transition { navigation: auto }
+:root { --bg: #0b0d17; --card: #141729; --line: #262a44; --fg: #e8eaf6; --mute: #a3a9cc; --a: #8b5cf6; --b: #22d3ee; color-scheme: dark }
+* { box-sizing: border-box }
+body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: radial-gradient(900px 560px at 50% -140px, #8b5cf640, #22d3ee12 55%, transparent 75%) no-repeat var(--bg); color: var(--fg) }
+header, main, footer { max-width: 1080px; margin: auto; padding: 0 20px }
+a { color: var(--b) }
+
+/* Sticky glass navigation, shared across pages so it stays put during view transitions */
+nav { position: sticky; top: 0; z-index: 9; backdrop-filter: blur(12px); background: #0b0d17b3; border-bottom: 1px solid var(--line); view-transition-name: nav }
+nav div { max-width: 1080px; margin: auto; padding: 10px 20px; display: flex; gap: 18px; align-items: center }
+nav a { color: var(--mute); text-decoration: none; font-size: .92rem; white-space: nowrap }
+@media (max-width: 480px) { nav div { gap: 14px } nav a:last-child { display: none } }
+nav a:first-child { color: var(--fg); font-weight: 700; margin-right: auto; display: flex; gap: 8px; align-items: center }
+nav a[aria-current] { color: var(--fg) }
+
+.g { background: linear-gradient(90deg, var(--a), var(--b)); -webkit-background-clip: text; background-clip: text; color: transparent }
+header { padding: 56px 20px 8px; text-align: center }
+h1 { font-size: clamp(2.6rem, 9vw, 4.6rem); margin: 10px 0 4px; letter-spacing: -.04em; line-height: 1.05; view-transition-name: title }
+.lead { color: var(--mute); font-size: 1.15rem; max-width: 34em; margin: 0 auto 26px }
+.btn { display: inline-block; padding: 9px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font: inherit; font-size: .9rem; cursor: pointer; text-decoration: none }
+.p { background: linear-gradient(90deg, var(--a), var(--b)); border: 0; color: #0b0d17; font-weight: 600 }
+:focus-visible { outline: 2px solid var(--b); outline-offset: 2px }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: inherit }
+.sb { justify-content: space-between; flex-wrap: nowrap }
+.sb pre { flex: 1 }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; margin-top: 40px; text-align: left }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; min-width: 0 }
+.stat b { display: block; font-size: 2.2rem; line-height: 1.2; font-variant-numeric: tabular-nums; letter-spacing: -.03em }
+.stat span, .sub, small { color: var(--mute) }
+section { margin: 64px 0 }
+h2 { font-size: 1.8rem; letter-spacing: -.02em; margin: 0 }
+.sub { margin: 4px 0 24px }
+.two { display: grid; grid-template-columns: 1.7fr 1fr; gap: 16px }
+@media (max-width: 780px) { .two { grid-template-columns: 1fr } }
+svg text { fill: var(--fg); font: 14px system-ui, sans-serif }
+.bar { transform: scaleX(0); transform-box: fill-box; transition: transform 1.4s cubic-bezier(.2, .8, .2, 1) }
+.on .bar { transform: none }
+#ring { transition: stroke-dasharray 1.4s cubic-bezier(.2, .8, .2, 1) }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 16px }
+h3 { margin: 0 0 2px; font-size: 1rem }
+h3 i { font-style: normal; color: var(--a); margin-right: 6px }
+pre, .out, code { font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace }
+pre { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; overflow: auto; margin: 10px 0; color: #c4b5fd }
+.out { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: var(--bg); color: var(--b); min-height: 2.4em; overflow-wrap: anywhere }
+ul.c { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px }
+.c li { padding: 1px 10px; border-radius: 99px; border: 1px solid var(--line); font-size: .8rem; color: var(--mute) }
+.box, #class-box { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); margin-top: 10px; transition: .3s }
+.is-active { border-color: var(--b) }
+.highlight { background: #8b5cf62e }
+.rounded { border-radius: 22px }
+.sg h1, .sg h2, .sg .stat b { font-family: "Space Grotesk", system-ui }
+#live { gap: 20px }
+#live b { font-size: 1.4rem; color: var(--b) }
+
+/* MCP Apps page: a mock chat host and its protocol log */
+.chat { display: flex; flex-direction: column; gap: 12px }
+.msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line) }
+.me { align-self: flex-end; background: #8b5cf626; border-color: #8b5cf666 }
+.chat iframe { width: 100%; height: 200px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); transition: height .3s }
+#log { list-style: none; margin: 0; padding: 0; max-height: 520px; overflow: auto; font: 12px/1.5 ui-monospace, Menlo, monospace }
+#log li { padding: 6px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere }
+#log b { color: var(--b) }
+#log .up b { color: #c4b5fd }
+
+footer { color: var(--mute); font-size: .85rem; padding: 28px 20px 44px; border-top: 1px solid var(--line) }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } @view-transition { navigation: none } }

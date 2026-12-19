@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live demos · apt.js</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<!-- nav:demos -->
+<header>
+<h1><span class="g">Live demos</span></h1>
+<p class="lead">Eight cards, each running on apt.js. Card 06 consumes JSON; card 07 loads the external CSS and JS that JSON lists.</p>
+</header>
+<main>
+<section style="margin-top:32px">
+<div class="grid">
+<div class="card"><h3><i>01</i>Native Array methods</h3>
+<pre>$('#fruit li').filter(e => e.textContent.length > 4)
+  .map(e => e.textContent.toUpperCase()).reverse()</pre>
+<ul class="c" id="fruit"><li>Apple<li>Banana<li>Cherry<li>Date<li>Elderberry</ul>
+<div class="out" id="out-a"></div></div>
+<div class="card"><h3><i>02</i>Create and append</h3>
+<pre>$('#created-list').append($('&lt;li>Created with $()&lt;/li>'))</pre>
+<button class="btn" id="add-item">Append an item</button> <small id="created-count"></small>
+<ul class="c" id="created-list"><li>Existing<li>Items</ul></div>
+<div class="card"><h3><i>03</i>Several classes at once</h3>
+<pre>$('#class-box').addClass('is-active highlight rounded')</pre>
+<div class="row"><button class="btn" id="add-classes">Add three</button><button class="btn" id="remove-classes">Remove two</button></div>
+<div id="class-box">class="<span id="class-out"></span>"</div></div>
+<div class="card"><h3><i>04</i>css() keeps other styles</h3>
+<pre>$('#css-box').css('color', 'violet')</pre>
+<button class="btn" id="set-colour">Toggle colour</button>
+<div id="css-box" style="border:2px solid #8b5cf6;padding:10px 12px;border-radius:8px;margin-top:10px">Border, padding and radius stay put</div>
+<div class="out" id="css-out"></div></div>
+<div class="card"><h3><i>05</i>on() and off()</h3>
+<pre>$('#count-btn').on('click', count)
+$('#count-btn').off('click', count)</pre>
+<div class="row"><button class="btn p" id="count-btn">Click me</button><button class="btn" id="count-toggle" aria-pressed="true">Listener: on</button><b id="count-out" style="font-size:1.6rem;margin-left:auto">0</b></div></div>
+<div class="card"><h3><i>06</i>Consume JSON</h3>
+<pre>$.ajax('demo.json', (text, ok) => render(JSON.parse(text)))</pre>
+<div class="row" id="live"><small><b id="stars">–</b> GitHub stars</small><small><b id="dl">–</b> npm downloads/mo</small></div>
+<small id="json-status">Loading…</small>
+<ul class="c" id="json-list"></ul></div>
+<div class="card"><h3><i>07</i>Load external CSS and JS</h3>
+<pre>$.src(json.assets.css, json.assets.js, ok => confetti())</pre>
+<button class="btn p" id="src-btn" disabled>Load from jsDelivr</button>
+<div class="out" id="src-out">Font and confetti URLs come from demo.json</div></div>
+<div class="card"><h3><i>08</i>Extend with $.fn</h3>
+<pre>$.fn.toggle = function () {
+  return this.each(e => e.hidden = !e.hidden) }</pre>
+<button class="btn" id="toggle-btn">$('#toggle-target').toggle()</button>
+<div class="box" id="toggle-target">Now you see me</div></div>
+</div>
+</section>
+</main>
+<!-- footer -->
+<script src="apt.min.js"></script>
+<script>
+$(() => {
+  const fmt = n => n.toLocaleString('en-US');
+  const count = (el, to) => {
+    const t0 = performance.now();
+    (function step(t) {
+      const k = 1 - Math.pow(1 - Math.min(1, (t - t0) / 1200), 3);
+      el.textContent = fmt(Math.round(to * k));
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  };
+
+  // 01 Array methods
+  $('#out-a').html($('#fruit li').filter(e => e.textContent.length > 4)
+    .map(e => e.textContent.toUpperCase()).reverse().join(', '));
+
+  // 02 Create and append
+  let n = 0;
+  const items = () => $('#created-count').html($('#created-list li').length + ' items');
+  items();
+  $('#add-item').on('click', () => { $('#created-list').append($('<li>Created with $() #' + ++n + '</li>')); items(); });
+
+  // 03 Classes
+  const cls = () => $('#class-out').html($('#class-box')[0].className);
+  cls();
+  $('#add-classes').on('click', () => { $('#class-box').addClass('is-active highlight rounded'); cls(); });
+  $('#remove-classes').on('click', () => { $('#class-box').removeClass('highlight rounded'); cls(); });
+
+  // 04 css()
+  let c = '';
+  const sty = () => $('#css-out').html($('#css-box')[0].getAttribute('style'));
+  sty();
+  $('#set-colour').on('click', () => { $('#css-box').css('color', c = c == 'violet' ? 'cyan' : 'violet'); sty(); });
+
+  // 05 on / off
+  let clicks = 0, live = true;
+  const tally = () => $('#count-out').html(++clicks);
+  $('#count-btn').on('click', tally);
+  $('#count-toggle').on('click', function () {
+    live = !live;
+    $('#count-btn')[live ? 'on' : 'off']('click', tally);
+    $(this).html('Listener: ' + (live ? 'on' : 'off'))[0].setAttribute('aria-pressed', live);
+  });
+
+  // 06 Consume JSON: the manifest, plus live numbers from two public APIs
+  let assets;
+  $.ajax('demo.json', (text, ok) => {
+    if (!ok) return $('#json-status').html('Could not load demo.json');
+    const d = JSON.parse(text);
+    assets = d.assets;
+    $('#src-btn')[0].disabled = false;
+    $('#json-status').html(`Loaded demo.json, ${text.length} bytes, ${d.features.length} features`);
+    d.features.forEach(f => $('#json-list').append($('<li></li>').html(f)));
+  });
+  const api = (url, id, pick) => $.ajax(url, (t, ok) => {
+    try { ok && count($(id)[0], pick(JSON.parse(t))) } catch (e) {}
+  });
+  api('https://api.github.com/repos/frqnck/apt.js', '#stars', j => j.stargazers_count);
+  api('https://api.npmjs.org/downloads/point/last-month/apt.js', '#dl', j => j.downloads);
+
+  // 07 Load external CSS and JS listed in the JSON
+  $('#src-btn').on('click', () => {
+    const t0 = performance.now();
+    $('#src-out').html('Loading…');
+    $.src(assets.css, assets.js, ok => {
+      if (!ok || !window.confetti) return $('#src-out').html('error: could not reach the CDN');
+      $('body').addClass('sg');
+      confetti({ particleCount: 140, spread: 80, origin: { y: .7 }, colors: ['#8b5cf6', '#22d3ee', '#e8eaf6'] });
+      $('#src-out').html(`success: font CSS + confetti JS in ${Math.round(performance.now() - t0)} ms`);
+    });
+  });
+
+  // 08 $.fn
+  $.fn.toggle = function () { return this.each(e => e.hidden = !e.hidden); };
+  $('#toggle-btn').on('click', () => $('#toggle-target').toggle());
+
+});
+</script>
+</body>
+</html>

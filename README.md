@@ -1,7 +1,7 @@
 # :rocket: Apt.js – a few bytes long in-browser library
 [![npm version](https://badge.fury.io/js/apt.js.svg)](https://badge.fury.io/js/apt.js)
 
-### :arrow_forward: [Live demo](https://frqnck.github.io/apt.js/docs/)
+### :arrow_forward: [Live site](https://frqnck.github.io/apt.js/docs/) · [Demos](https://frqnck.github.io/apt.js/docs/demos.html) · [MCP Apps example](https://frqnck.github.io/apt.js/docs/mcp.html)
 
 Minimalist, fast, rather-slim and pretty concise JavaScript library. Provides the flavour of both *jQuery* and *RequireJS* without the payload. ***Small enough to be embedded in any first-byte***.
 
@@ -182,7 +182,7 @@ $ CHROMIUM_PATH=/path/to/chrome npm test
 $ npm run build
 ~~~
 
-This writes `dist/apt.js`, `dist/apt.min.js` (the file `unpkg` and `main` point to) and `dist/apt-utils.min.js`, and prints their sizes. It also copies `dist/apt.min.js` to `docs/apt.min.js` and builds the demo site `docs/index.html` from its readable source `site/index.html` (sizes injected, inline CSS and JS minified). The build fails if `docs/index.html` plus `apt.min.js` reach 15 KB. CI fails if the committed `dist/` or `docs/` is out of date.
+This writes `dist/apt.js`, `dist/apt.min.js` (the file `unpkg` and `main` point to) and `dist/apt-utils.min.js`, and prints their sizes. It also copies `dist/apt.min.js` to `docs/` and builds the site (home, demos, and an MCP Apps example with an embedded app) from its readable source in `site/`: shared nav and footer injected, sizes injected, CSS and inline JS minified. The build fails if any page plus the files it loads straight away reaches 15 KB. CI fails if the committed `dist/` or `docs/` is out of date.
 
 This package is also available as a [![npm version](https://badge.fury.io/js/apt.js.svg)](https://badge.fury.io/js/apt.js)
 
