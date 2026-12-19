@@ -9,13 +9,15 @@
 <html>
 	<head>
 		<meta charset="utf-8">
-		<meta name="description" content="apt.js - unit test suite (from src)">
+		<meta name="description" content="apt.js - unit test suite (from dist)">
 		<meta name="keywords" content="apt,qunit,library">
 		<meta name="author" content="Franck Cassedanne">
 		<meta name="viewport" content="width=device-width">
 		<title>Apt.js - Unit Test Suite (min)</title>
-		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/qunit/2.9.2/qunit.css">
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/qunit/2.9.2/qunit.min.js"></script>
+		<link rel="stylesheet" href="../node_modules/qunit/qunit/qunit.css">
+		<script src="../node_modules/qunit/qunit/qunit.js"></script>
+		<script src="../node_modules/sinon/pkg/sinon.js"></script>
+		<script src="./qunit-hooks.js"></script>
 		<script src="./fixtures/apt-fixtures.js"></script>
 </head>
 <body id="apt-min">
@@ -30,10 +32,6 @@
 
 	<script>var from_src=false;</script>
 	<script src="../dist/apt.min.js"></script>
-
-	<!--[if IE 8]>
-		<script src="../src/apt-shims.js"></script>
-	<![endif]-->
 
 	<!-- test suites -->
 	<base href="./suites/">

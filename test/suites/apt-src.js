@@ -2,8 +2,6 @@
 // (c) 2009-2019 Franck Cassedanne (frqnck)
 // MIT license.
 
-// Source sinon.js mockup server
-$.src("https://cdnjs.cloudflare.com/ajax/libs/sinon.js/7.3.2/sinon.min.js");
 
 $.fn.parent = function() {
   return (this.length<2) ? $(this[0].parentNode): [];

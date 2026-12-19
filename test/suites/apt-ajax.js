@@ -7,8 +7,6 @@ if(from_src) {
   $.src("../../src/apt-ajax.js");
 }
 
-// Source sinon.js
-$.src("https://cdnjs.cloudflare.com/ajax/libs/sinon.js/7.3.2/sinon.min.js");
 
 // ----------------------------------------------------------------------------
 var XMLHttpRequest;
