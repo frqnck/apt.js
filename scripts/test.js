@@ -76,7 +76,7 @@ async function main() {
     for (const pagePath of PAGES) {
       const r = await runPage(browser, baseUrl, pagePath);
       const label = pagePath.includes('index-min') ? 'min (dist/apt.min.js)' : 'src';
-      console.log('\n' + label + ': ' + r.passed + ' passed, ' + r.failed + ' failed, ' + r.total + ' total');
+      console.log('\n' + label + ': ' + r.passed + ' passed, ' + r.failed + ' failed (' + r.total + ' assertions)');
       for (const f of r.failures) console.log('  FAIL ' + f);
       for (const e of r.errors) console.log('  ERROR ' + e);
       if (r.failed > 0 || r.errors.length > 0 || r.total === 0) exitCode = 1;
