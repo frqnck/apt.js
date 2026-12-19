@@ -24,7 +24,7 @@
 <p class="sub">Minified + gzipped, from npm. RequireJS minified with terser.</p>
 <div class="two">
 <div class="card"><svg id="chart" width="100%" role="img" aria-label="Bar chart of gzipped library sizes"></svg></div>
-<div class="card" style="text-align:center"><svg viewBox="0 0 160 160" width="190" role="img" aria-labelledby="pw"><circle cx="80" cy="80" r="64" fill="none" stroke="#262a44" stroke-width="14"/><circle id="ring" cx="80" cy="80" r="64" fill="none" stroke="url(#lg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 403" transform="rotate(-90 80 80)"/><text id="pw" x="80" y="80" text-anchor="middle" style="font-size:30px;font-weight:700">0</text><text x="80" y="104" text-anchor="middle" style="fill:#a3a9cc">KB this page</text></svg>
+<div class="card" style="text-align:center"><svg viewBox="0 0 160 160" width="190" role="img" aria-labelledby="pw"><circle cx="80" cy="80" r="64" fill="none" style="stroke:var(--line)" stroke-width="14"/><circle id="ring" cx="80" cy="80" r="64" fill="none" stroke="url(#lg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 403" transform="rotate(-90 80 80)"/><text id="pw" x="80" y="80" text-anchor="middle" style="font-size:30px;font-weight:700">0</text><text x="80" y="104" text-anchor="middle" style="fill:var(--mute)">KB this page</text></svg>
 <h3>This whole page</h3><p class="sub" id="pw-note" style="margin:0"></p></div>
 </div>
 </section>
@@ -62,8 +62,8 @@ $(() => {
   libs.forEach(([name, b], i) => {
     const y = i * 46, w = Math.max(4, b / 30209 * 330), me = i == libs.length - 1;
     svg += `<text x="0" y="${y + 24}"${me ? ' style="font-weight:700"' : ''}>${name}</text>` +
-      `<rect class="bar" x="130" y="${y + 8}" width="${w}" height="24" rx="6" fill="${me ? 'url(#lg)' : '#3b3f63'}" style="transition-delay:${i * .08}s"/>` +
-      `<text x="${138 + w}" y="${y + 25}" style="fill:#a3a9cc">${(b / 1024).toFixed(1)} KB</text>`;
+      `<rect class="bar" x="130" y="${y + 8}" width="${w}" height="24" rx="6" fill="url(#lg)" style="transition-delay:${i * .08}s${me ? '' : ';fill:var(--bar)'}"/>` +
+      `<text x="${138 + w}" y="${y + 25}" style="fill:var(--mute)">${(b / 1024).toFixed(1)} KB</text>`;
   });
   $('#chart').html(svg)[0].setAttribute('viewBox', '0 0 540 ' + libs.length * 46);
   setTimeout(() => $('#chart').addClass('on'), 150);

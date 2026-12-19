@@ -112,7 +112,30 @@ const nav = (current) => '<nav><div><a href="./"><svg width="24" height="24" vie
   '<rect width="72" height="72" rx="18" fill="url(#lg)"/><path d="M21 52l15-32 15 32M27 41h18" stroke="#0b0d17" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>apt.js</a>' +
   SITE_PAGES.filter((p) => p[1]).map(([name, label]) =>
     '<a href="' + (name === 'index' ? './' : name + '.html') + '"' + (name === current ? ' aria-current="page"' : '') + '>' + label + '</a>').join('') +
-  '<a href="https://github.com/frqnck/apt.js">GitHub</a></div></nav>';
+  '<a href="https://github.com/frqnck/apt.js">GitHub</a>' +
+  '<button id="tt" aria-label="Toggle light theme" title="Toggle light theme"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+  '<g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></g>' +
+  '<path class="moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div></nav>';
+
+// Runs in <head> before first paint: applies the saved theme (or the system preference),
+// and flips it when the nav toggle is clicked, with a view transition where supported.
+// Pages hear about the change through a 'theme' event on window.
+const THEME_SCRIPT = `<script>
+{
+  const d = document.documentElement;
+  let saved;
+  try { saved = localStorage.theme } catch (e) {}
+  d.dataset.theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  addEventListener('click', e => {
+    if (!e.target.closest('#tt')) return;
+    const t = d.dataset.theme == 'light' ? 'dark' : 'light',
+      flip = () => { d.dataset.theme = t; };
+    document.startViewTransition ? document.startViewTransition(flip) : flip();
+    try { localStorage.theme = t } catch (e) {}
+    dispatchEvent(new CustomEvent('theme', { detail: t }));
+  });
+}
+</script>`;
 
 const FOOTER = '<footer>apt.js ' + pkg.version + ' · MIT · © 2009–2026 Franck Cassedanne · ' +
   '<a href="https://github.com/frqnck/apt.js/blob/master/CHANGELOG.md">Changelog</a></footer>';
@@ -121,9 +144,12 @@ async function buildSite(lib) {
   write('docs/site.css', minifyCss(read('site/site.css')) + '\n');
   const pages = {};
   for (const [name] of SITE_PAGES) {
-    let html = read('site/' + name + '.html')
+    const src = read('site/' + name + '.html');
+    // Pages with the shared nav get the theme script; the embedded MCP app themes itself.
+    let html = src
       .replace(/<!-- nav:(\w+) -->/, (m, current) => nav(current))
-      .replace('<!-- footer -->', FOOTER);
+      .replace('<!-- footer -->', FOOTER)
+      .replace('</head>', (m) => (src.includes('<!-- nav:') ? THEME_SCRIPT : '') + m);
     if (name === 'index') html = injectSizes(html, lib.length, gzipSize(lib));
     pages[name] = await minifyPage(html);
     write('docs/' + name + '.html', pages[name]);

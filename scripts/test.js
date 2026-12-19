@@ -83,7 +83,7 @@ async function checkDocsPage(browser, baseUrl) {
   const settle = (page, fn, arg) =>
     page.waitForFunction(fn, arg, { timeout: 10000 }).catch(() => null);
 
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, colorScheme: 'dark' });
   page.on('pageerror', (err) => errors.push('uncaught: ' + err.message));
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push('console: ' + msg.text());
@@ -120,6 +120,22 @@ async function checkDocsPage(browser, baseUrl) {
     check((await page.$$('nav a')).length === 5, name + ': nav should have 5 links');
     check((await page.getAttribute('nav a[aria-current]', 'href')) === (name === 'index' ? './' : name + '.html'), name + ': nav does not mark the current page');
   }
+
+  // Theme toggle: dark by default here, flips to light, persists across pages, then back
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  check((await theme()) === 'dark', 'theme: should default to dark');
+  const darkBg = await bg();
+  await page.click('#tt');
+  await settle(page, () => document.documentElement.dataset.theme === 'light');
+  check((await theme()) === 'light', 'theme: toggle did not switch to light');
+  await page.waitForTimeout(400);
+  check((await bg()) !== darkBg, 'theme: light background not applied');
+  await page.goto(baseUrl + '/docs/index.html', { waitUntil: 'load' });
+  check((await theme()) === 'light', 'theme: light choice not kept across pages');
+  await page.click('#tt');
+  await settle(page, () => document.documentElement.dataset.theme === 'dark');
+  check((await theme()) === 'dark', 'theme: toggle did not switch back to dark');
 
   // Home: SVG chart, count-up stats and live page-weight ring
   await page.goto(baseUrl + '/docs/index.html', { waitUntil: 'load' });
@@ -215,9 +231,11 @@ async function checkDocsPage(browser, baseUrl) {
   await app.locator('#ask').click();
   await settle(page, () => /Why is apt.js so small/.test(document.querySelector('#chat').textContent));
   check((await text(page, '#chat')).includes('Why is apt.js so small?'), 'mcp: ui/message did not reach the chat');
-  await page.click('#theme');
+  check(await app.locator('html.light').count() === 0, 'mcp: app should start in the dark host theme');
+  await page.click('#tt');
+  await settle(page, () => /host-context-changed/.test(document.querySelector('#log').textContent));
   await page.waitForTimeout(200);
-  check(await app.locator('html.light').count() === 1, 'mcp: host-context-changed did not switch the app theme');
+  check(await app.locator('html.light').count() === 1, 'mcp: site theme toggle did not switch the app theme via host-context-changed');
   await noOverflow('mcp');
   await shoot('mcp');
   if (SCREENSHOT) console.log('  screenshots: ' + SCREENSHOT_DIR + '/site-*.png');

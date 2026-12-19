@@ -10,7 +10,7 @@
 <!-- nav:mcp -->
 <header>
 <h1><span class="g">MCP Apps</span></h1>
-<p class="lead">MCP servers can return an interactive UI with a tool result. Here a mock chat host embeds a real MCP App, built with apt.js, in a sandboxed iframe and talks to it over the MCP Apps protocol.</p>
+<p class="lead">MCP servers can return an interactive UI with a tool result. Below, a mock chat host embeds a real MCP App built with apt.js.</p>
 </header>
 <main>
 <section style="margin-top:32px">
@@ -20,14 +20,14 @@
 <div class="msg">Calling <code>compare_sizes</code> on the apt server…</div>
 <iframe id="app" src="mcp-app.html" sandbox="allow-scripts" title="Size report, an MCP App"></iframe>
 </div>
-<div class="card"><div class="row sb"><h3>Protocol log</h3><button class="btn" id="theme">Light host</button></div>
-<small>→ host to app · ← app to host. JSON-RPC 2.0 over postMessage.</small>
+<div class="card"><h3>Protocol log</h3>
+<small>→ host to app · ← app to host, JSON-RPC over postMessage. Try the theme toggle.</small>
 <ul id="log"></ul></div>
 </div>
 </section>
 <section>
 <h2>On the server</h2>
-<p class="sub">The tool points at a <code>ui://</code> resource; the host fetches that HTML and renders it sandboxed. With <code>@modelcontextprotocol/ext-apps</code>:</p>
+<p class="sub">The tool points at a <code>ui://</code> resource that the host renders sandboxed. With <code>@modelcontextprotocol/ext-apps</code>:</p>
 <pre>import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE }
   from '@modelcontextprotocol/ext-apps/server'
 
@@ -49,7 +49,6 @@ registerAppResource(server, 'Size report', 'ui://apt/size-report.html', {},
 {
   const frame = $('#app')[0], args = { libraries: ['jQuery', 'Zepto', 'Umbrella', 'apt.js'], gzip: true },
     sizes = { jQuery: [87533, 30209], Zepto: [26386, 9783], Umbrella: [8288, 2634], 'apt.js': [2088, 1043] };
-  let light = false;
 
   // The "server side" of compare_sizes, run here so the demo works offline
   const compareSizes = a => {
@@ -70,7 +69,7 @@ registerAppResource(server, 'Size report', 'ui://apt/size-report.html', {},
     'ui/initialize': () => ({
       protocolVersion: '2026-01-26', hostInfo: { name: 'apt.js demo host', version: '1.0.0' },
       hostCapabilities: { serverTools: {}, openLinks: {}, message: { text: {} } },
-      hostContext: { theme: 'dark', displayMode: 'inline', toolInfo: { tool: { name: 'compare_sizes' } } }
+      hostContext: { theme: document.documentElement.dataset.theme, displayMode: 'inline', toolInfo: { tool: { name: 'compare_sizes' } } }
     }),
     'ui/notifications/initialized': () => {
       post({ method: 'ui/notifications/tool-input', params: { arguments: args } });
@@ -94,11 +93,8 @@ registerAppResource(server, 'Size report', 'ui://apt/size-report.html', {},
     if ('id' in m) reply(m.id, r || {});
   });
 
-  $('#theme').on('click', function () {
-    light = !light;
-    $(this).html(light ? 'Dark host' : 'Light host');
-    post({ method: 'ui/notifications/host-context-changed', params: { theme: light ? 'light' : 'dark' } });
-  });
+  // The site theme toggle fires a 'theme' event; pass it on to the app
+  addEventListener('theme', e => post({ method: 'ui/notifications/host-context-changed', params: { theme: e.detail } }));
 }
 </script>
 </body>
