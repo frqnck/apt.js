@@ -3,15 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>apt.js 2.0 · a few bytes long in-browser library</title>
+<title>apt.js 2.0 · the smallest way to write an MCP App</title>
 <link rel="stylesheet" href="site.css">
+<style>
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; margin-top: 40px; text-align: left }
+.stat b { display: block; font-size: 2.2rem; line-height: 1.2; font-variant-numeric: tabular-nums; letter-spacing: -.03em }
+.bar { transform: scaleX(0); transform-box: fill-box; transition: transform 1.4s cubic-bezier(.2, .8, .2, 1) }
+.on .bar { transform: none }
+#ring { transition: stroke-dasharray 1.4s cubic-bezier(.2, .8, .2, 1) }
+</style>
 </head>
 <body>
 <!-- nav:index -->
 <header>
 <h1><span class="g">apt.js</span></h1>
-<p class="lead">jQuery and RequireJS flavour without the payload: Array methods on every collection, events, Ajax and async loading. Every page of this site weighs less than jQuery’s license comment.</p>
-<div class="row" style="justify-content:center"><a class="btn p" href="demos.html">Live demos</a><a class="btn" href="mcp.html">MCP Apps example</a></div>
+<p class="lead">The smallest way to write an MCP App with no bundler. One hand-written HTML file, under 2 KB of library gzipped, served by any MCP server in any language.</p>
+<div class="row" style="justify-content:center"><a class="btn p" href="mcp.html">MCP App demo</a><a class="btn" href="demos.html">DOM demos</a><a class="btn" href="https://github.com/frqnck/apt.js/blob/master/dist/mcp-app.html">Get the template</a></div>
 <div class="stats">
 <!-- size:start --><div class="card stat"><b data-n="2088">2,088</b><span>bytes minified</span></div><div class="card stat"><b id="gz" data-n="1043">1,043</b><span>bytes gzipped</span></div><!-- size:end -->
 <div class="card stat"><b id="x" data-n="29">29</b><span>times smaller than jQuery</span></div>
@@ -20,8 +27,23 @@
 </header>
 <main>
 <section>
+<h2>An MCP App in one file</h2>
+<p class="sub">Inline <code>apt.min.js</code> and <code>apt-mcp.min.js</code>, then talk to the host. <code>$.mcp()</code> does the handshake, theme and resizing.</p>
+<div class="card"><pre>const app = $.mcp({ name: 'my-app', version: '1.0.0' });
+
+app.on('ui/notifications/tool-result', r =&gt;
+  $('#out').html(r.content[0].text));
+
+$('#again').on('click', () =&gt;
+  app.callTool('echo', { text: 'again' }));</pre></div>
+<div class="two" style="margin-top:16px">
+<div class="card"><h3>Use apt.js for</h3><p class="sub" style="margin:0">A small view for a tool result, written in minutes, served by a Python, Go or Node server with no JavaScript toolchain.</p></div>
+<div class="card"><h3>Use the official SDK for</h3><p class="sub" style="margin:0">Complex apps: React or Svelte with <code>@modelcontextprotocol/ext-apps</code> and a bundler. And plain JavaScript covers most general DOM work.</p></div>
+</div>
+</section>
+<section>
 <h2>Size, compared</h2>
-<p class="sub">Minified + gzipped, from npm. RequireJS minified with terser.</p>
+<p class="sub">Minified + gzipped, from npm. RequireJS minified with terser; MCP Apps SDK is <code>ext-apps</code> 2.2.0 <code>app.js</code>, without its dependencies.</p>
 <div class="two">
 <div class="card"><svg id="chart" width="100%" role="img" aria-label="Bar chart of gzipped library sizes"></svg></div>
 <div class="card" style="text-align:center"><svg viewBox="0 0 160 160" width="190" role="img" aria-labelledby="pw"><circle cx="80" cy="80" r="64" fill="none" style="stroke:var(--line)" stroke-width="14"/><circle id="ring" cx="80" cy="80" r="64" fill="none" stroke="url(#lg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 403" transform="rotate(-90 80 80)"/><text id="pw" x="80" y="80" text-anchor="middle" style="font-size:30px;font-weight:700">0</text><text x="80" y="104" text-anchor="middle" style="fill:var(--mute)">KB this page</text></svg>
@@ -30,7 +52,7 @@
 </section>
 <section>
 <h2>Get it</h2>
-<p class="sub">Inline <code>apt.min.js</code> in your <code>&lt;head&gt;</code>, or use a CDN or npm. IE needs 0.1.x.</p>
+<p class="sub">Inline it, use a CDN, or <code>import $ from 'apt.js'</code> and <code>import mcp from 'apt.js/mcp'</code>. TypeScript types included.</p>
 <div class="card"><div class="row sb"><pre>&lt;script src="https://unpkg.com/apt.js"&gt;&lt;/script&gt;</pre><button class="btn cp">Copy</button></div><div class="row sb"><pre>npm i apt.js</pre><button class="btn cp">Copy</button></div></div>
 </section>
 </main>
@@ -56,7 +78,7 @@ $(() => {
   $('.stat b').each(e => count(e, +e.dataset.n, n => fmt(Math.round(n))));
 
   // SVG bar chart
-  const libs = [['jQuery 3.7.1', 30209], ['Zepto 1.2.0', 9783], ['RequireJS 2.3.8', 6666],
+  const libs = [['jQuery 3.7.1', 30209], ['MCP Apps SDK', 11883], ['Zepto 1.2.0', 9783], ['RequireJS 2.3.8', 6666],
     ['Cash 8.1.5', 6293], ['Umbrella 3.3.4', 2634], ['apt.js 2.0.0', gz]];
   let svg = '';
   libs.forEach(([name, b], i) => {

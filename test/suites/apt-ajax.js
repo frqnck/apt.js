@@ -165,4 +165,43 @@ var XMLHttpRequest;
 
   // ----------------------------------------------------------------------------
 
+  QUnit.test('No callback: the returned XHR is awaitable and resolves with the text', function(assert) {
+    var done = assert.async();
+    assert.expect(2);
+    this.server.respondWith("GET", "/mocked_url", [200, {}, 'foo bar']);
+
+    var xhr = $.ajax('/mocked_url');
+    assert.equal(typeof xhr.then, 'function', 'XHR is a thenable');
+    xhr.then(function(text) {
+      assert.equal(text, 'foo bar');
+      done();
+    });
+    this.server.respond();
+  });
+
+  // ----------------------------------------------------------------------------
+
+  QUnit.test('No callback: an HTTP error rejects with the XHR', function(assert) {
+    var done = assert.async();
+    assert.expect(1);
+    this.server.respondWith("GET", "/mocked_url", [404, {}, 'nope']);
+
+    $.ajax('/mocked_url').then(null, function(xhr) {
+      assert.equal(xhr.status, 404);
+      done();
+    });
+    this.server.respond();
+  });
+
+  // ----------------------------------------------------------------------------
+
+  QUnit.test('With a callback, no promise is attached', function(assert) {
+    this.server.respondWith("GET", "/mocked_url", [200, {}, '']);
+    var xhr = $.ajax('/mocked_url', function() {});
+    assert.equal(xhr.then, undefined);
+    this.server.respond();
+  });
+
+  // ----------------------------------------------------------------------------
+
 }());

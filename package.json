@@ -1,31 +1,44 @@
 {
   "name": "apt.js",
   "version": "2.0.0",
-  "description": "A few bytes long in-browser library, jQuery and RequireJS without the payload",
+  "description": "The smallest way to write an MCP App with no bundler: a 1 KB DOM, ajax and loader library plus a tiny MCP Apps client",
   "author": "Franck Cassedanne <franck@cassedanne.com>",
   "license": "MIT",
   "keywords": [
+    "mcp",
+    "mcp-apps",
+    "model-context-protocol",
+    "mcp-ui",
+    "no-bundler",
     "apt",
-    "apt.js",
-    "framework",
-    "js",
-    "browser",
-    "library",
-    "module",
-    "javascript",
-    "es5",
-    "qunit",
     "dom",
-    "event",
     "ajax",
-    "requirejs",
-    "amd"
+    "loader",
+    "tiny",
+    "javascript"
   ],
   "main": "dist/apt.min.js",
+  "module": "dist/apt.mjs",
+  "types": "types/apt.d.ts",
   "unpkg": "dist/apt.min.js",
+  "exports": {
+    ".": {
+      "types": "./types/apt.d.ts",
+      "import": "./dist/apt.mjs",
+      "default": "./dist/apt.min.js"
+    },
+    "./mcp": {
+      "types": "./types/apt-mcp.d.ts",
+      "import": "./dist/apt-mcp.mjs",
+      "default": "./dist/apt-mcp.min.js"
+    },
+    "./mcp-app.html": "./dist/mcp-app.html",
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist",
-    "src"
+    "src",
+    "types"
   ],
   "repository": {
     "url": "frqnck/apt.js"

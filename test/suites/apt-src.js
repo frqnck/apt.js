@@ -165,3 +165,28 @@ QUnit.test('Callback with CSS files...', function(assert)
 // ----------------------------------------------------------------------------
 
 // QUnit.test('TODO JSONP??', function(assert) {});
+
+// ----------------------------------------------------------------------------
+
+QUnit.test('No callback: returns a promise of success that still chains .src()', function(assert)
+{
+  var done = assert.async(), js = rnd(files.js), css = rnd(files.css),
+      p = $.src(js);
+  assert.equal(typeof p.then, 'function', 'a promise');
+  assert.equal(typeof p.src, 'function', 'still chainable');
+  p.src(css);
+  assert.equal($("head link[href='" + css + "']").length, 1, 'chained file added');
+  p.then(function(ok) {
+    assert.equal(ok, true, 'resolves true once loaded');
+    done();
+  });
+});
+
+QUnit.test('No callback: resolves false when a file fails', function(assert)
+{
+  var done = assert.async();
+  $.src(rnd(files.js), rnd('/null-never-load.js')).then(function(ok) {
+    assert.equal(ok, false);
+    done();
+  });
+});

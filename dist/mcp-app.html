@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My MCP App</title>
+<!--
+  A single-file MCP App, built with apt.js and $.mcp. No bundler, no SDK: serve this file as
+  the text of a ui:// resource (mimeType "text/html;profile=mcp-app") from an MCP server in any
+  language, and point a tool at it with _meta.ui.resourceUri. See examples/node-server.
+
+  apt.js and $.mcp are inlined below (about 3.2 KB minified), so the app needs no network
+  access and no CSP changes. Edit the CSS and the "Your app" script; leave the inlined code be.
+-->
+<style>
+html { background: #0b0d17; color: #e8eaf6; color-scheme: dark }
+[data-theme=light] { background: #f6f7fb; color: #15172b; color-scheme: light }
+/* No body margin, so the height reported to the host is the height you see */
+body { margin: 0; padding: 16px; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif }
+h1 { font-size: 16px; margin: 0 0 4px }
+small { opacity: .7 }
+pre { white-space: pre-wrap; margin: 10px 0; padding: 10px; border-radius: 8px; background: #8b5cf61a; font: 12px/1.5 ui-monospace, Menlo, monospace }
+button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid #8b5cf6; background: #8b5cf622; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent }
+button:active { transform: scale(.97) }
+.row { display: flex; gap: 8px; flex-wrap: wrap }
+</style>
+<script>/* apt.js 2.0.0 (MIT) */!function(n,t,e,i){function r(t,r,s,c){for(s=t&&t.nodeType?[t]:""+t===t?/</.test(t)?((c=e.createElement(r||"Ap")).innerHTML=t,c.children):(r&&i(r)[0]||e).querySelectorAll(t):t||n,c=s.length;c--;n.unshift.call(this,s[c]));}i=function(n,t){return/^f/.test(typeof n)?"loading"===e.readyState?e.addEventListener("DOMContentLoaded",n):n():new r(n,t)},r[t]=i[t]=i.fn=Array[t].slice(0),i.fn.each=function(t,e){return n.forEach.call(this,t,e),this},i.type=function(n){return n instanceof i?"$":{}.toString.call(n).match(/\s([a-zA-Z]+)/)[1]},Apt=i,i.w=window,i.d=e,void 0===i.w.$&&(i.w.$=i),Apt.ajax=function(n,t,e,i,r){return i=new XMLHttpRequest,t||e||(r=new Promise(function(n,e){t=function(t,i,r){i?n(t):e(r)}}),i.then=r.then.bind(r)),i.open(e&&e.toUpperCase()||"GET",n),i.onloadend=function(n,e){i.parse=JSON.parse.bind(0,n=i.response),e=i.status,t&&t(n,!e||e>199&&e<400,i)},e||i.send(),i},function(n){n.fn.on=function(n,t){return this.each(function(e){e.addEventListener(n,t,!1)})},n.fn.off=function(n,t){return this.each(function(e){e.removeEventListener(n,t,!1)})}}(Apt),function(n){n.fn.html=function(n){return 0 in arguments?this.each(function(t){t.innerHTML=n}):0 in this?this[0].innerHTML:""},n.fn.addClass=function(n){return this.each(function(t){t.classList.add.apply(t.classList,n.split(/\s+/).filter(Boolean))})},n.fn.removeClass=function(n){return this.each(function(t){t.classList.remove.apply(t.classList,n.split(/\s+/).filter(Boolean))})},n.fn.css=function(n,t){return this.each(function(e){e.style.setProperty(n,t)})},n.fn.append=function(t){return t="$"==n.type(t)?t[0]:t,this.each(function(n){n.appendChild(t)})}}(Apt),function(n){n.src=function(){var t=arguments,e=t.length,i=t[e-1],r=i.call,s=document,c=[];r&&e--;var o=r?0:new Promise(function(n){i=n,r=1});o&&(o.src=function(){return n.src.apply(n,arguments)});for(var a=function(n){this.success="error"!==n.type,r&&! --e&&i(c.every(function(n){return n.success}))},f=0;f<e;f++){var u=t[f],l=u.indexOf(".css")>-1?"link":"script",p={link:{rel:"stylesheet",href:u},script:{type:"text/javascript",src:u,async:!0}};for(var h in c[f]=s.createElement(l),p[l])c[f][h]=p[l][h];c[f].onload=c[f].onerror=a,s.head.appendChild(c[f])}return o||this}}(Apt)}([],"prototype",document);</script>
+<script>/* apt-mcp.js 2.0.0 (MIT) */Apt.mcp=function(e,t){var n=0,o={},i={},r=document.documentElement,s=function(e){e.jsonrpc="2.0",parent.postMessage(e,"*")},a=function(e){e&&e.theme&&(r.dataset.theme=e.theme)},u={context:{},request:function(e,t){return new Promise(function(i,r){o[++n]=[i,r],s({id:n,method:e,params:t||{}})})},notify:function(e,t){s({method:e,params:t||{}})},on:function(e,t){return i[e]=t,u},callTool:function(e,t){return u.request("tools/call",{name:e,arguments:t||{}})},message:function(e){return u.request("ui/message",{role:"user",content:[{type:"text",text:e}]})},openLink:function(e){return u.request("ui/open-link",{url:e})}};return addEventListener("message",function(e){var t,n=e.data;e.source===parent&&n&&"2.0"===n.jsonrpc&&(n.method?("ui/notifications/host-context-changed"==n.method&&(Object.assign(u.context,n.params),a(n.params)),t=i[n.method],"id"in n?Promise.resolve(t&&t(n.params)).then(function(e){s({id:n.id,result:e||{}})},function(e){s({id:n.id,error:{code:-32603,message:String(e)}})}):t&&t(n.params)):(t=o[n.id])&&(delete o[n.id],n.error?t[1](n.error):t[0](n.result)))}),u.ready=u.request("ui/initialize",{appInfo:e,appCapabilities:t||{},protocolVersion:"2026-01-26"}).then(function(e){return u.context=e.hostContext||{},a(u.context),u.notify("ui/notifications/initialized"),new ResizeObserver(function(){u.notify("ui/notifications/size-changed",{height:Math.ceil(document.body.getBoundingClientRect().height)})}).observe(document.body),e}),u};</script>
+</head>
+<body>
+<h1 id="title">My MCP App</h1>
+<small id="status">Connecting to the host…</small>
+<pre id="output">Waiting for a tool result.</pre>
+<div class="row">
+  <button id="again">Call the tool again</button>
+  <button id="tell">Tell the assistant</button>
+</div>
+<script>
+// ---- Your app -------------------------------------------------------------
+// $.mcp() connects to the host. Register handlers right away: the host sends the tool input
+// and result after the handshake. Everything else is plain apt.js.
+$(() => {
+  const app = $.mcp({ name: 'my-mcp-app', version: '1.0.0' });
+  let lastTool, lastArgs = {};
+
+  app.ready.then(r => {
+    lastTool = r.hostContext.toolInfo && r.hostContext.toolInfo.tool.name;
+    $('#status').html('Connected to ' + r.hostInfo.name + (lastTool ? ' · tool ' + lastTool : ''));
+  });
+
+  // The arguments the model called the tool with
+  app.on('ui/notifications/tool-input', p => { lastArgs = p.arguments || {}; });
+
+  // The tool result: show its text, or its structured content
+  const show = result => {
+    const text = (result.content || []).filter(c => c.type == 'text').map(c => c.text).join('\n');
+    $('#output').html('');
+    $('#output')[0].textContent = result.structuredContent ? JSON.stringify(result.structuredContent, null, 2) : text;
+  };
+  app.on('ui/notifications/tool-result', show);
+
+  // Ask the host to run the tool again (it proxies tools/call to your server)
+  $('#again').on('click', () => lastTool && app.callTool(lastTool, lastArgs).then(show));
+
+  // Add a message to the conversation, as the user
+  $('#tell').on('click', () => app.message('Here is what I see in the app: ' + $('#output')[0].textContent.slice(0, 200)));
+});
+</script>
+</body>
+</html>

@@ -9,10 +9,20 @@
      * @param {Function} callback - Call back function.
      * @param {String}   method - The request Method, default GET (passing this value will cancelsend(), manual overide).
      * @param {internal} xhrInstance - Holds XMLHttpRequest()
+     * @param {internal} promise - With no callback and no method, the returned XHR is also
+     *   awaitable: it resolves with the response text, or rejects with the XHR on an HTTP error.
+     * @return {XMLHttpRequest}
      * @static
      */
-    $.ajax = function(url, callback, method, xhrInstance) {
+    $.ajax = function(url, callback, method, xhrInstance, promise) {
         xhrInstance = new XMLHttpRequest();
+
+        if (!callback && !method) {
+            promise = new Promise(function(ok, fail) {
+                callback = function(text, success, xhr) { success ? ok(text) : fail(xhr) };
+            });
+            xhrInstance.then = promise.then.bind(promise);
+        }
 
         xhrInstance.open(method && method.toUpperCase()||'GET', url);
         xhrInstance.onloadend = function(text, status) {

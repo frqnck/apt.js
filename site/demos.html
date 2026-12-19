@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Live demos · apt.js</title>
 <link rel="stylesheet" href="site.css">
+<style>
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 16px }
+h3 i { font-style: normal; color: var(--a); margin-right: 6px }
+.out { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: var(--bg); color: var(--b); min-height: 2.4em; overflow-wrap: anywhere }
+ul.c { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px }
+.c li { padding: 1px 10px; border-radius: 99px; border: 1px solid var(--line); font-size: .8rem; color: var(--mute) }
+.box, #class-box { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); margin-top: 10px; transition: .3s }
+.is-active { border-color: var(--b) }
+.highlight { background: #8b5cf62e }
+.rounded { border-radius: 22px }
+.sg h1, .sg h2, .sg .stat b { font-family: "Space Grotesk", system-ui }
+#live { gap: 20px }
+#live b { font-size: 1.4rem; color: var(--b) }
+</style>
 </head>
 <body>
 <!-- nav:demos -->

@@ -102,10 +102,20 @@
      * @param {Function} callback - Call back function.
      * @param {String}   method - The request Method, default GET (passing this value will cancelsend(), manual overide).
      * @param {internal} xhrInstance - Holds XMLHttpRequest()
+     * @param {internal} promise - With no callback and no method, the returned XHR is also
+     *   awaitable: it resolves with the response text, or rejects with the XHR on an HTTP error.
+     * @return {XMLHttpRequest}
      * @static
      */
-    $.ajax = function(url, callback, method, xhrInstance) {
+    $.ajax = function(url, callback, method, xhrInstance, promise) {
         xhrInstance = new XMLHttpRequest();
+
+        if (!callback && !method) {
+            promise = new Promise(function(ok, fail) {
+                callback = function(text, success, xhr) { success ? ok(text) : fail(xhr) };
+            });
+            xhrInstance.then = promise.then.bind(promise);
+        }
 
         xhrInstance.open(method && method.toUpperCase()||'GET', url);
         xhrInstance.onloadend = function(text, status) {
@@ -221,7 +231,10 @@
 
     /**
      * Source files asynchronously
-     * @param {Mix}   arguments - one or many URLs/files to source (css, js, jsonp, ...).
+     * @param {Mix}   arguments - one or many URLs/files to source (css, js, jsonp, ...),
+     *   optionally followed by a callback(success) run once every file has loaded or failed.
+     * @return {Apt|Promise} With a callback: Apt, for chaining. Without: a promise of
+     *   success (true when every file loaded) that can still chain .src().
      * @static
      */
     $.src = function() {
@@ -233,6 +246,10 @@
             s = [];
 
         if(hasCallback) toLoad--;
+
+        // No callback: return a promise of the overall success that can still chain .src()
+        var promise = hasCallback ? 0 : new Promise(function(ok) { cb = ok; hasCallback = 1; });
+        if (promise) promise.src = function() { return $.src.apply($, arguments) };
 
         // Run this once each file has either loaded or failed.
         var m = function(e) {
@@ -259,7 +276,7 @@
             d.head.appendChild(s[i]);
         }
 
-        return this;
+        return promise || this;
     }
 
 })(Apt)

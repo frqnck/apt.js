@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Builds dist/apt.js, dist/apt.min.js and dist/apt-utils.min.js from src/.
+// Builds dist/ from src/: apt.js, apt.min.js, apt.mjs, apt-utils.min.js, apt-mcp.min.js,
+// apt-mcp.mjs and the single-file MCP App template mcp-app.html.
 // Also copies dist/apt.min.js to docs/ and builds the multi-page site in docs/ from site/:
 // nav and footer injected, sizes injected, CSS and inline scripts minified.
 'use strict';
@@ -61,15 +62,18 @@ function buildBody() {
   }).join('\n\n');
 }
 
-async function minified(code) {
+async function minified(code, banner = BANNER, module = false) {
   const result = await minify(code, {
     compress: true,
     mangle: true,
+    module,
     format: { comments: false },
   });
   if (result.error) throw result.error;
-  return BANNER + '\n' + result.code + '\n';
+  return banner + '\n' + result.code + '\n';
 }
+
+const banner = (name) => BANNER.replace('apt.js v', name + ' v');
 
 async function main() {
   const body = buildBody();
@@ -78,9 +82,15 @@ async function main() {
   const apt = (BANNER + '\n' + wrapper.replace('{APT_SRC}', () => body)).replace(/\s+$/, '') + '\n';
   write('dist/apt.js', apt);
 
+  const mcp = read('src/extra/apt-mcp.js');
   const outputs = [
     ['dist/apt.min.js', await minified(apt)],
-    ['dist/apt-utils.min.js', await minified(read('src/extra/apt-utils.js'))],
+    ['dist/apt-utils.min.js', await minified(read('src/extra/apt-utils.js'), banner('apt-utils.js'))],
+    ['dist/apt-mcp.min.js', await minified(mcp, banner('apt-mcp.js'))],
+    // ES modules: the same code, with Apt as the default export (also set on globalThis,
+    // so classic plugins keep working), and $.mcp from apt.js/mcp.
+    ['dist/apt.mjs', await minified('var Apt;\n' + apt + '\nglobalThis.Apt = Apt;\nexport default Apt;\nexport { Apt as $ };', BANNER, true)],
+    ['dist/apt-mcp.mjs', await minified("import Apt from './apt.mjs';\n" + mcp + '\nexport default Apt.mcp;', banner('apt-mcp.js'), true)],
   ];
 
   console.log('file                      raw   gzip');
@@ -90,7 +100,24 @@ async function main() {
     console.log(file.padEnd(22) + pad(code.length) + pad(gzipSize(code)));
   }
 
-  // The site ships its own copy of the minified library and shows its size.
+  // The single-file MCP App template, with apt.js and $.mcp inlined.
+  const strip = (code) => code.replace(/^\/\*!.*\*\/\n/, '').trim();
+  const template = read('src/template/mcp-app.html')
+    .replace('<!-- inline:apt -->', () => '<script>/* apt.js ' + pkg.version + ' (MIT) */' + strip(outputs[0][1]) + '</script>')
+    .replace('<!-- inline:mcp -->', () => '<script>/* apt-mcp.js ' + pkg.version + ' (MIT) */' + strip(outputs[2][1]) + '</script>');
+  write('dist/mcp-app.html', template);
+  console.log('dist/mcp-app.html'.padEnd(22) + pad(template.length) + pad(gzipSize(template)));
+
+  // The README carries the inline snippet and the gzipped sizes: keep them in step.
+  const kb = (code) => (gzipSize(code) / 1024).toFixed(1) + ' KB gzipped';
+  write('README.md', read('README.md')
+    .replace(/<!-- snippet:start -->[\s\S]*?<!-- snippet:end -->/, () =>
+      '<!-- snippet:start -->\n```html\n<script>\n' + outputs[0][1].trim() + '\n</script>\n```\n<!-- snippet:end -->')
+    .replace(/(<!-- size:apt -->)[^<]*/, (m, a) => a + kb(outputs[0][1]))
+    .replace(/(<!-- size:mcp -->)[^<]*/, (m, a) => a + kb(outputs[2][1])));
+
+  // The site ships its own copies of the minified library and plugin, and shows the size.
+  write('docs/apt-mcp.min.js', outputs[2][1]);
   const lib = outputs[0][1];
   write(DOCS_LIB, lib);
   await buildSite(lib);
@@ -102,8 +129,8 @@ async function main() {
 const SITE_PAGES = [
   ['index', 'Home', ['site.css', 'apt.min.js']],
   ['demos', 'Demos', ['site.css', 'apt.min.js', 'demo.json']],
-  ['mcp', 'MCP Apps', ['site.css', 'apt.min.js', 'mcp-app.html']],
-  ['mcp-app', null, ['apt.min.js']],
+  ['mcp', 'MCP Apps', ['site.css', 'apt.min.js', 'mcp-app.html', 'apt-mcp.min.js']],
+  ['mcp-app', null, ['apt.min.js', 'apt-mcp.min.js']],
 ];
 const BUDGET = 15 * 1024;
 

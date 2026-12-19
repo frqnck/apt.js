@@ -5,7 +5,7 @@
 <title>Size report (MCP App)</title>
 <style>
 html { background: #0b0d17; color: #e8eaf6; color-scheme: dark }
-.light { background: #f4f5fb; color: #1a1c2e; color-scheme: light }
+[data-theme=light] { background: #f4f5fb; color: #1a1c2e; color-scheme: light }
 body { margin: 0; padding: 14px 16px; font: 14px/1.5 system-ui, sans-serif }
 h1 { font-size: 15px; margin: 0 }
 small { opacity: .75 }
@@ -22,16 +22,13 @@ div { display: flex; gap: 8px; flex-wrap: wrap }
 <svg id="ch" width="100%" viewBox="0 0 340 0" role="img" aria-label="Library sizes"></svg>
 <div><button id="gz">Show minified</button><button id="ask">Ask about apt.js</button><button id="gh">Open on GitHub</button></div>
 <script src="apt.min.js"></script>
+<script src="apt-mcp.min.js"></script>
 <script>
-// A minimal MCP Apps view: JSON-RPC 2.0 over postMessage with the host (window.parent),
-// following @modelcontextprotocol/ext-apps protocol version 2026-01-26.
+// An MCP Apps view built with apt.js and $.mcp: the plugin handles the protocol
+// (handshake, theme, size reports); this script only draws and wires the buttons.
 $(() => {
-  let id = 0, gzip = true;
-  const pending = {},
-    send = m => parent.postMessage(Object.assign({ jsonrpc: '2.0' }, m), '*'),
-    request = (method, params) => new Promise(ok => { pending[++id] = ok; send({ id, method, params }); }),
-    notify = (method, params) => send({ method, params }),
-    theme = t => t && $('html')[t == 'light' ? 'addClass' : 'removeClass']('light');
+  const app = $.mcp({ name: 'apt-size-report', version: '1.0.0' });
+  let gzip = true;
 
   // Draw the tool result as an SVG bar chart
   const render = r => {
@@ -45,32 +42,17 @@ $(() => {
     $('#st').html(r.content[0].text);
   };
 
-  // Tell the host our height whenever it changes, so it can size the iframe
-  new ResizeObserver(() => notify('ui/notifications/size-changed', { height: document.body.offsetHeight })).observe(document.body);
-
-  const on = {
-    'ui/notifications/tool-input': p => $('#st').html('Comparing ' + p.arguments.libraries.join(', ') + '…'),
-    'ui/notifications/tool-result': render,
-    'ui/notifications/host-context-changed': p => theme(p.theme)
-  };
-
-  addEventListener('message', e => {
-    const m = e.data;
-    if (e.source != parent || !m || m.jsonrpc != '2.0') return;
-    if (m.id in pending && !m.method) { pending[m.id](m.result); delete pending[m.id]; }
-    else if (on[m.method]) on[m.method](m.params);
-  });
-
-  request('ui/initialize', { appInfo: { name: 'apt-size-report', version: '1.0.0' }, appCapabilities: {}, protocolVersion: '2026-01-26' })
-    .then(r => { theme(r.hostContext.theme); $('#st').html('Connected to ' + r.hostInfo.name); notify('ui/notifications/initialized', {}); });
+  app.ready.then(r => $('#st').html('Connected to ' + r.hostInfo.name));
+  app.on('ui/notifications/tool-input', p => $('#st').html('Comparing ' + p.arguments.libraries.join(', ') + '…'))
+    .on('ui/notifications/tool-result', render);
 
   $('#gz').on('click', function () {
     gzip = !gzip;
     $(this).html(gzip ? 'Show minified' : 'Show gzipped');
-    request('tools/call', { name: 'compare_sizes', arguments: { libraries: ['jQuery', 'Zepto', 'Umbrella', 'apt.js'], gzip } }).then(render);
+    app.callTool('compare_sizes', { libraries: ['jQuery', 'Zepto', 'Umbrella', 'apt.js'], gzip }).then(render);
   });
-  $('#ask').on('click', () => request('ui/message', { role: 'user', content: [{ type: 'text', text: 'Why is apt.js so small?' }] }));
-  $('#gh').on('click', () => request('ui/open-link', { url: 'https://github.com/frqnck/apt.js' }));
+  $('#ask').on('click', () => app.message('Why is apt.js so small?'));
+  $('#gh').on('click', () => app.openLink('https://github.com/frqnck/apt.js'));
 });
 </script>
 </body>

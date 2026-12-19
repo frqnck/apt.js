@@ -139,7 +139,7 @@ async function checkDocsPage(browser, baseUrl) {
 
   // Home: SVG chart, count-up stats and live page-weight ring
   await page.goto(baseUrl + '/docs/index.html', { waitUntil: 'load' });
-  check((await page.$$('#chart rect.bar')).length === 6, 'chart: expected 6 bars');
+  check((await page.$$('#chart rect.bar')).length === 7, 'chart: expected 7 bars');
   await settle(page, () => document.querySelector('#chart').classList.contains('on'));
   check(await page.evaluate(() => document.querySelector('#chart').classList.contains('on')), 'chart: bars not animated in');
   await settle(page, () => [...document.querySelectorAll('.stat b')].every((b) => b.textContent === Number(b.dataset.n).toLocaleString('en-US')));
@@ -231,14 +231,36 @@ async function checkDocsPage(browser, baseUrl) {
   await app.locator('#ask').click();
   await settle(page, () => /Why is apt.js so small/.test(document.querySelector('#chat').textContent));
   check((await text(page, '#chat')).includes('Why is apt.js so small?'), 'mcp: ui/message did not reach the chat');
-  check(await app.locator('html.light').count() === 0, 'mcp: app should start in the dark host theme');
+  check(await app.locator('html[data-theme=light]').count() === 0, 'mcp: app should start in the dark host theme');
   await page.click('#tt');
   await settle(page, () => /host-context-changed/.test(document.querySelector('#log').textContent));
   await page.waitForTimeout(200);
-  check(await app.locator('html.light').count() === 1, 'mcp: site theme toggle did not switch the app theme via host-context-changed');
+  check(await app.locator('html[data-theme=light]').count() === 1, 'mcp: site theme toggle did not switch the app theme via host-context-changed');
   await noOverflow('mcp');
   await shoot('mcp');
   if (SCREENSHOT) console.log('  screenshots: ' + SCREENSHOT_DIR + '/site-*.png');
+
+  // The single-file template (dist/mcp-app.html: apt.js + $.mcp inlined) in a test host
+  await page.goto(baseUrl + '/test/mcp-host.html', { waitUntil: 'load' });
+  const tpl = page.frameLocator('#app');
+  await tpl.locator('#output:text("hello from the tool")').waitFor({ timeout: 10000 }).catch(() => null);
+  const inbound = (method) => page.evaluate((mt) => __log.filter((x) => x[0] === 'in' && x[1].method === mt).map((x) => x[1]), method);
+  const init = (await inbound('ui/initialize'))[0];
+  check(init && init.params.protocolVersion === '2026-01-26' && init.params.appInfo.name === 'my-mcp-app', 'template: ui/initialize params wrong');
+  check((await inbound('ui/notifications/initialized')).length === 1, 'template: no initialized notification');
+  check((await tpl.locator('#output').textContent()) === 'hello from the tool', 'template: tool result not shown');
+  check((await tpl.locator('#status').textContent()).includes('harness · tool echo'), 'template: host info not shown');
+  check((await tpl.locator('html[data-theme=light]').count()) === 1, 'template: host theme not applied');
+  check(await page.evaluate(() => __log.some((x) => x[0] === 'in' && x[1].id === 'teardown-1' && x[1].result)), 'template: host request not answered');
+  await settle(page, () => __log.some((x) => x[1].method === 'ui/notifications/size-changed'));
+  check(await page.evaluate(() => parseInt(document.querySelector('#app').style.height, 10) > 80), 'template: size-changed not sent');
+  await tpl.locator('#again').click();
+  await tpl.locator('#output:text("called echo")').waitFor({ timeout: 5000 }).catch(() => null);
+  check((await tpl.locator('#output').textContent()) === 'called echo {"q":"x"}', 'template: callTool round trip failed');
+  await tpl.locator('#tell').click();
+  await settle(page, () => __log.some((x) => x[1].method === 'ui/message'));
+  const msg = (await inbound('ui/message'))[0];
+  check(msg && msg.params.role === 'user' && msg.params.content[0].text.includes('called echo'), 'template: ui/message not sent');
 
   await page.close();
   return { checks, failures, errors };
@@ -264,7 +286,7 @@ async function main() {
     }
 
     const d = await checkDocsPage(browser, baseUrl);
-    console.log('\ndocs/ site (home, demos, MCP Apps): ' + (d.checks - d.failures.length) + ' passed, ' + d.failures.length + ' failed (' + d.checks + ' checks)');
+    console.log('\nsite + MCP template (home, demos, MCP Apps, dist/mcp-app.html): ' + (d.checks - d.failures.length) + ' passed, ' + d.failures.length + ' failed (' + d.checks + ' checks)');
     for (const f of d.failures) console.log('  FAIL ' + f);
     for (const e of d.errors) console.log('  ERROR ' + e);
     if (d.failures.length > 0 || d.errors.length > 0) exitCode = 1;

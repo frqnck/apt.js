@@ -4,6 +4,22 @@
 
 Apt.js 2.0 targets modern browsers. Internet Explorer (11 and below) is no longer supported; use the 0.1.x releases for old browsers.
 
+### MCP Apps
+
+Apt.js is now positioned as the smallest way to write an MCP App with no bundler.
+
+- New `src/extra/apt-mcp.js` / `dist/apt-mcp.min.js` (0.8 KB gzipped): `$.mcp(appInfo)` speaks the MCP Apps protocol (`2026-01-26`) over `postMessage`: the `ui/initialize` handshake, tool input and results, `callTool`, `message`, `openLink`, host requests such as `ui/resource-teardown`, theme changes (`<html data-theme>`) and automatic `size-changed` reports.
+- New `dist/mcp-app.html`: a single-file MCP App template with apt.js and `$.mcp` inlined.
+- New `examples/node-server`: a minimal Node MCP server that serves the template as a `ui://` resource.
+
+### Modern packaging
+
+- ES modules: `dist/apt.mjs` (`import $ from 'apt.js'`) and `dist/apt-mcp.mjs` (`import mcp from 'apt.js/mcp'`), wired through `package.json` `exports`.
+- TypeScript types in `types/`.
+- `$.ajax(url)` with no callback returns an awaitable request: it resolves with the response text and rejects with the XHR on an HTTP error.
+- `$.src(...files)` with no callback returns a promise that resolves to `true` when every file loaded, `false` otherwise; `.src()` on it chains another load.
+- The build keeps the README's inline snippet and sizes in step with `dist/`.
+
 ### Breaking changes
 
 - Dropped IE-only code paths: `$.legacy`, `attachEvent`/`detachEvent` fallbacks, and the IE `onreadystatechange` loader in `$.src()`.
@@ -20,6 +36,6 @@ Apt.js 2.0 targets modern browsers. Internet Explorer (11 and below) is no longe
 
 ### Other
 
-- `dist/apt.min.js` is smaller (2724 to 2088 bytes raw, 1395 to 1043 bytes gzip).
+- `dist/apt.min.js` is smaller than 0.1.3 despite the new promise support (2724 to 2300 bytes raw, 1395 to 1125 bytes gzip).
 - `dist/apt-utils.min.js` is rebuilt with the 2.0.0 banner.
 - GitHub Actions CI runs the build, checks that `dist/` is up to date, and runs the tests.
