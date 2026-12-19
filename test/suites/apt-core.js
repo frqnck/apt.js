@@ -55,12 +55,26 @@ QUnit.test('Apt() - check has a $ alias (only if global $ is unused)', function(
 QUnit.test('$() acts as a DOM-ready wrapper', function(assert)
 {
   var done = assert.async();
-  document.readyState = false; // TODO that's read only?!
   assert.expect(1);
   $(function(){
     assert.deepEqual(document.readyState, "complete", "Run once the DOM is fully loaded. Just like jQuery's ready() method.");
     done();
   });
+});
+
+QUnit.test('$(fn) waits for DOMContentLoaded while the document is loading', function(assert)
+{
+  var called = false;
+  Object.defineProperty(document, 'readyState', { configurable: true, get: function(){ return 'loading'; } });
+  try {
+    $(function(){ called = true; });
+    assert.equal(called, false, "not run synchronously while loading");
+  } finally {
+    delete document.readyState;
+  }
+
+  document.dispatchEvent(new Event('DOMContentLoaded'));
+  assert.equal(called, true, "run on DOMContentLoaded");
 });
 
 QUnit.test('$() always extends Array.prototype', function(assert)

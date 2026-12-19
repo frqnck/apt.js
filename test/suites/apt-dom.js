@@ -111,6 +111,15 @@ QUnit.module('apt-dom', {
     assert.deepEqual( el[0].className, 'f' );
   });
 
+  QUnit.test('addClass() and removeClass() accept several space-separated names', function(assert) {
+    var el = $('#apt-fixtures ul li');
+    el.addClass('foo  bar baz');
+    assert.deepEqual( el[0].className, 'f foo bar baz' );
+
+    el.removeClass('foo baz');
+    assert.deepEqual( el[0].className, 'f bar' );
+  });
+
   QUnit.test('css()', function(assert) {
     var el = $('#apt-fixtures ul').css('color', 'green');
     assert.deepEqual(el[0].style.color, 'green');
@@ -118,6 +127,19 @@ QUnit.module('apt-dom', {
     el = $('#apt-fixtures ul li').css('color', 'red');
     assert.deepEqual(el[0].style.color, 'red');
     assert.deepEqual(el[1].style.color, 'red');
+  });
+
+  QUnit.test('css() keeps the other inline styles', function(assert) {
+    var el = $('#apt-fixtures ul');
+    el[0].style.margin = '3px';
+
+    el.css('color', 'red');
+    assert.deepEqual(el[0].style.margin, '3px');
+    assert.deepEqual(el[0].style.color, 'red');
+
+    el.css('background-color', 'blue');
+    assert.deepEqual(el[0].style.color, 'red');
+    assert.deepEqual(el[0].style.backgroundColor, 'blue');
   });
 
   QUnit.test('$().append() is chainable', function(assert) {

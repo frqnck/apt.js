@@ -29,7 +29,7 @@
 
         for (var i=0; i<toLoad; i++) {
             var x = args[i],
-                key = key ? key : x.indexOf(".css") > -1 ? "link" : "script",
+                key = x.indexOf(".css") > -1 ? "link" : "script",
                 o = {
                     link:{rel:"stylesheet", href:x},
                     script:{type:"text/javascript", src:x, async:true}

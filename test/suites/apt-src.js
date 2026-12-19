@@ -50,6 +50,21 @@ QUnit.test('Add a CSS file', function(assert)
 
 // ----------------------------------------------------------------------------
 
+QUnit.test('One call mixing CSS and JS files creates the right element for each', function(assert)
+{
+  var js = rnd(files.js),
+      css = rnd(files.css);
+
+  $.src(js, css);
+  $.src(css, js);
+
+  assert.equal( $("head script[src='"+js+"']").length, 2, "JS file is a <script> in both calls");
+  assert.equal( $("head link[href='"+css+"']").length, 2, "CSS file is a <link> in both calls");
+  assert.equal( $("head link[href='"+js+"'], head script[src='"+css+"']").length, 0, "no element has the wrong type");
+});
+
+// ----------------------------------------------------------------------------
+
 QUnit.test('Add many files in chain', function(assert)
 {
   var js = rnd(files.js),

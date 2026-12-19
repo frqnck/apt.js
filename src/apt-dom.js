@@ -18,26 +18,26 @@
     }
 
     /**
-     * Add a class name.
+     * Add one or more space-separated class names.
      * @method addClass
-     * @param {string}  n - The class name  to add.
+     * @param {string}  n - The class name(s) to add.
      * @return {self}
      */
     $.fn.addClass = function(n) {
         return this.each(function(e) {
-            e.classList.add(n);
+            e.classList.add.apply(e.classList, n.split(/\s+/).filter(Boolean));
         })
     }
 
     /**
-     * Remove a class name.
+     * Remove one or more space-separated class names.
      * @method removeClass
-     * @param {string}  n - The class name to remove.
+     * @param {string}  n - The class name(s) to remove.
      * @return {self}
      */
     $.fn.removeClass = function(n) {
         return this.each(function(e) {
-            e.classList.remove(n);
+            e.classList.remove.apply(e.classList, n.split(/\s+/).filter(Boolean));
         })
     }
 
@@ -50,7 +50,7 @@
      */
     $.fn.css = function(k, v) {
         return this.each(function(e) {
-            e.setAttribute("style", k + ":" + v);
+            e.style.setProperty(k, v);
         })
     }
 

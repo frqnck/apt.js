@@ -48,7 +48,9 @@
      */
     $ = function (m, c) {
         return /^f/.test(typeof m)
-            ? /in/.test(t.readyState) ? setTimeout('$(' + m + ')', 9) : m()
+            ? (t.readyState === 'loading'
+                ? t.addEventListener('DOMContentLoaded', m)
+                : m())
             : new _(m, c)
     }
 

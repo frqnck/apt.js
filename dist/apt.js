@@ -46,7 +46,9 @@
      */
     $ = function (m, c) {
         return /^f/.test(typeof m)
-            ? /in/.test(t.readyState) ? setTimeout('$(' + m + ')', 9) : m()
+            ? (t.readyState === 'loading'
+                ? t.addEventListener('DOMContentLoaded', m)
+                : m())
             : new _(m, c)
     }
 
@@ -164,26 +166,26 @@
     }
 
     /**
-     * Add a class name.
+     * Add one or more space-separated class names.
      * @method addClass
-     * @param {string}  n - The class name  to add.
+     * @param {string}  n - The class name(s) to add.
      * @return {self}
      */
     $.fn.addClass = function(n) {
         return this.each(function(e) {
-            e.classList.add(n);
+            e.classList.add.apply(e.classList, n.split(/\s+/).filter(Boolean));
         })
     }
 
     /**
-     * Remove a class name.
+     * Remove one or more space-separated class names.
      * @method removeClass
-     * @param {string}  n - The class name to remove.
+     * @param {string}  n - The class name(s) to remove.
      * @return {self}
      */
     $.fn.removeClass = function(n) {
         return this.each(function(e) {
-            e.classList.remove(n);
+            e.classList.remove.apply(e.classList, n.split(/\s+/).filter(Boolean));
         })
     }
 
@@ -196,7 +198,7 @@
      */
     $.fn.css = function(k, v) {
         return this.each(function(e) {
-            e.setAttribute("style", k + ":" + v);
+            e.style.setProperty(k, v);
         })
     }
 
@@ -242,7 +244,7 @@
 
         for (var i=0; i<toLoad; i++) {
             var x = args[i],
-                key = key ? key : x.indexOf(".css") > -1 ? "link" : "script",
+                key = x.indexOf(".css") > -1 ? "link" : "script",
                 o = {
                     link:{rel:"stylesheet", href:x},
                     script:{type:"text/javascript", src:x, async:true}
