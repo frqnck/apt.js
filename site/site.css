@@ -15,7 +15,7 @@ a { color: var(--b) }
 nav { position: sticky; top: 0; z-index: 9; backdrop-filter: blur(12px); background: var(--nav); border-bottom: 1px solid var(--line); view-transition-name: nav }
 nav div { max-width: 1080px; margin: auto; padding: 10px 20px; display: flex; gap: 18px; align-items: center }
 nav a { color: var(--mute); text-decoration: none; font-size: .92rem; white-space: nowrap }
-@media (max-width: 480px) { nav div { gap: 14px } nav a[href^=http] { display: none } }
+@media (max-width: 480px) { nav div { gap: 10px } nav a[href^=http], nav a:nth-child(2) { display: none } }
 nav a:first-child { color: var(--fg); font-weight: 700; margin-right: auto; display: flex; gap: 8px; align-items: center }
 nav a[aria-current] { color: var(--fg) }
 #tt { display: flex; padding: 5px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--fg); cursor: pointer }

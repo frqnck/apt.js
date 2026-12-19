@@ -141,6 +141,7 @@ async function main() {
 const SITE_PAGES = [
   ['index', 'Home', ['site.css', 'apt.min.js']],
   ['demos', 'Demos', ['site.css', 'apt.min.js', 'demo.json']],
+  ['graphics', 'Graphics', ['site.css', 'apt.min.js']],
   ['mcp', 'MCP Apps', ['site.css', 'apt.min.js', 'mcp-app.html', 'apt-mcp.min.js']],
   ['mcp-app', null, ['apt.min.js', 'apt-mcp.min.js']],
 ];

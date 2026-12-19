@@ -1,7 +1,7 @@
 # :rocket: Apt.js: the smallest way to write an MCP App with no bundler
 [![npm version](https://badge.fury.io/js/apt.js.svg)](https://badge.fury.io/js/apt.js)
 
-### :arrow_forward: [Live site](https://frqnck.github.io/apt.js/docs/) · [Demos](https://frqnck.github.io/apt.js/docs/demos.html) · [MCP Apps example](https://frqnck.github.io/apt.js/docs/mcp.html)
+### :arrow_forward: [Live site](https://frqnck.github.io/apt.js/docs/) · [Demos](https://frqnck.github.io/apt.js/docs/demos.html) · [Canvas & SVG](https://frqnck.github.io/apt.js/docs/graphics.html) · [MCP Apps example](https://frqnck.github.io/apt.js/docs/mcp.html)
 
 An [MCP App](https://github.com/modelcontextprotocol/ext-apps) is a small HTML page that an MCP server hands to a chat host (Claude, ChatGPT, VS Code…), which renders it in a sandboxed iframe next to a tool's result. Apt.js lets you write that page as **one HTML file, by hand, with no build step**:
 

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canvas and SVG · apt.js</title>
+<link rel="stylesheet" href="site.css">
+<style>
+.stage { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--bg); margin-top: 12px }
+#svg { touch-action: none }
+#svg, #cv { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3 }
+#svg circle { cursor: grab; transition: fill .5s, r .3s }
+#svg .on { cursor: grabbing; stroke: var(--fg); stroke-width: 2 }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px }
+.n { color: var(--mute); font-size: .85rem; margin-left: auto }
+.btn { padding: 6px 12px }
+input[type=range] { accent-color: var(--a); flex: 1; min-width: 120px }
+.card pre { margin: 12px 0 0; font-size: .8rem }
+</style>
+</head>
+<body>
+<!-- nav:graphics -->
+<header>
+<h1><span class="g">Canvas and SVG</span></h1>
+<p class="lead">Graphics driven by apt.js: a tiny <code>$.fn</code> plugin for SVG, pointer events with <code>.on()</code>, and native Array methods on SVG collections.</p>
+</header>
+<main>
+<section class="two">
+<div class="card"><h3>SVG playground</h3>
+<p class="sub" style="margin:0">Tap to add a circle, drag to move it.</p>
+<pre>$.fn.attr = function (a) {
+  return this.each(e =&gt; { for (const k in a) e.setAttribute(k, a[k]) });
+};
+const svgEl = (tag, a) =&gt; $(document.createElementNS(NS, tag)).attr(a);</pre>
+<div class="stage"><svg id="svg" viewBox="0 0 400 300" role="img" aria-label="SVG playground"></svg></div>
+<div class="row"><button class="btn" id="s-add">Scatter 30</button><button class="btn" id="s-hue">Recolor</button><button class="btn" id="s-pop">Pop small</button><button class="btn" id="s-clr">Clear</button><button class="btn" id="s-dl">Save .svg</button><button class="btn p" id="s-cv">Paint into canvas →</button><span class="n" id="s-n">0 circles</span></div>
+</div>
+<div class="card"><h3>Canvas flow field</h3>
+<p class="sub" style="margin:0">Particles follow a moving field; your pointer pushes them away.</p>
+<pre>$('#cv').on('pointermove', e =&gt; { mouse = point(e) });
+$('#pc').on('input', e =&gt; resize(+e.target.value));</pre>
+<div class="stage"><canvas id="cv" aria-label="Animated flow field"></canvas></div>
+<div class="row"><input type="range" id="pc" min="100" max="1500" step="100" value="600" aria-label="Particles"><button class="btn" id="c-go">Pause</button><button class="btn" id="c-dl">Save .png</button><span class="n" id="c-n">600 particles</span></div>
+</div>
+</section>
+</main>
+<!-- footer -->
+<script src="apt.min.js"></script>
+<script>
+$(() => {
+  const NS = 'http://www.w3.org/2000/svg', rnd = (a, b) => a + Math.random() * (b - a);
+  const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); };
+
+  // apt.js has no attr(): add one. SVG elements need their namespace, so they are made
+  // with createElementNS and wrapped; $('<circle>') would give an HTML element.
+  $.fn.attr = function (a) { return this.each(e => { for (const k in a) e.setAttribute(k, a[k]) }); };
+  const svgEl = (tag, a) => $(document.createElementNS(NS, tag)).attr(a);
+
+  // SVG playground
+  const svg = $('#svg'), circles = () => $('circle', svg[0]);
+  const fill = () => `hsl(${rnd(0, 360) | 0} 85% 62% / .85)`;
+  const count = () => $('#s-n').html(circles().length + ' circles');
+  const add = (x, y, r = rnd(6, 28)) => { svg.append(svgEl('circle', { cx: x | 0, cy: y | 0, r: r | 0, fill: fill() })); count(); };
+  const point = (e, el, w, h) => { const b = el.getBoundingClientRect(); return [(e.clientX - b.left) * w / b.width, (e.clientY - b.top) * h / b.height]; };
+  let drag;
+
+  svg.on('pointerdown', e => {
+    if (e.target.tagName == 'circle') {
+      drag = $(e.target).addClass('on');
+      svg.append(drag); // bring it to the front
+      svg[0].setPointerCapture(e.pointerId);
+    } else add(...point(e, svg[0], 400, 300));
+  }).on('pointermove', e => {
+    if (drag) { const [x, y] = point(e, svg[0], 400, 300); drag.attr({ cx: x | 0, cy: y | 0 }); }
+  }).on('pointerup', () => { drag && drag.removeClass('on'); drag = null; });
+
+  $('#s-add').on('click', () => { for (let i = 0; i < 30; i++) add(rnd(20, 380), rnd(20, 280)); });
+  // Collections are Arrays, SVG ones too: forEach, filter and friends just work
+  $('#s-hue').on('click', () => circles().forEach(c => c.setAttribute('fill', fill())));
+  $('#s-pop').on('click', () => { circles().filter(c => c.getAttribute('r') < 15).forEach(c => c.remove()); count(); });
+  $('#s-clr').on('click', () => { svg.html(''); count(); });
+  const xml = () => new XMLSerializer().serializeToString(svg[0]);
+  $('#s-dl').on('click', () => save(new Blob([xml()], { type: 'image/svg+xml' }), 'apt-playground.svg'));
+
+  [[200, 150, 60], [120, 90, 30], [290, 200, 40], [90, 220, 18], [320, 80, 22]].forEach(c => add(...c));
+
+  // Canvas flow field
+  const cv = $('#cv')[0], g = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let ps = [], mouse = null, run = !still, seen = true, t = 0, bg;
+  const theme = () => { bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); g.fillStyle = bg; g.fillRect(0, 0, cv.width, cv.height); };
+  const fit = () => { const w = cv.clientWidth * Math.min(devicePixelRatio, 2) | 0; cv.width = w; cv.height = w * .75 | 0; theme(); };
+  const spawn = () => ({ x: rnd(0, cv.width), y: rnd(0, cv.height), vx: 0, vy: 0, h: rnd(190, 330), life: rnd(60, 240) });
+  const resize = n => { ps = ps.slice(0, n); while (ps.length < n) ps.push(spawn()); $('#c-n').html(n + ' particles'); };
+
+  const step = () => {
+    const s = cv.width / 400;
+    t += .004;
+    g.globalAlpha = .05; g.fillStyle = bg; g.fillRect(0, 0, cv.width, cv.height); g.globalAlpha = 1;
+    g.lineWidth = 1.4 * s;
+    ps.forEach(p => {
+      const x = p.x / s, y = p.y / s,
+        a = (Math.sin(x / 61 + t * 3) + Math.sin(y / 47 - t * 2) + Math.sin((x + y) / 97 + t)) * 1.2;
+      p.vx = p.vx * .9 + Math.cos(a) * .3 * s;
+      p.vy = p.vy * .9 + Math.sin(a) * .3 * s;
+      if (mouse) {
+        const dx = p.x - mouse[0], dy = p.y - mouse[1], d = dx * dx + dy * dy, r = 60 * s;
+        if (d < r * r) { p.vx += dx / Math.sqrt(d + 1) * 2 * s; p.vy += dy / Math.sqrt(d + 1) * 2 * s; }
+      }
+      g.strokeStyle = `hsl(${p.h + t * 40} 90% 65%)`;
+      g.beginPath(); g.moveTo(p.x, p.y);
+      p.x += p.vx; p.y += p.vy;
+      g.lineTo(p.x, p.y); g.stroke();
+      if (--p.life < 0 || p.x < 0 || p.y < 0 || p.x > cv.width || p.y > cv.height) Object.assign(p, spawn());
+    });
+  };
+  const loop = () => { if (run && seen) step(); requestAnimationFrame(loop); };
+
+  fit(); resize(600);
+  for (let i = 0; i < 60; i++) step(); // a first frame, even with reduced motion
+  loop();
+  if (!run) $('#c-go').html('Play');
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(cv);
+  addEventListener('resize', fit);
+  addEventListener('theme', () => setTimeout(theme, 50));
+
+  $('#cv').on('pointermove', e => { mouse = point(e, cv, cv.width, cv.height); })
+    .on('pointerleave', () => { mouse = null; });
+  $('#pc').on('input', e => resize(+e.target.value));
+  $('#c-go').on('click', e => { run = !run; $(e.target).html(run ? 'Pause' : 'Play'); });
+  $('#c-dl').on('click', () => cv.toBlob(b => save(b, 'apt-flow-field.png')));
+
+  // SVG to canvas: rasterize the playground, then let the particles paint over it
+  $('#s-cv').on('click', () => {
+    const img = new Image();
+    img.onload = () => { g.drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(img.src); cv.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+    img.src = URL.createObjectURL(new Blob([xml()], { type: 'image/svg+xml' }));
+  });
+});
+</script>
+</body>
+</html>

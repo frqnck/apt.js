@@ -70,7 +70,7 @@ async function runPage(browser, baseUrl, pagePath) {
   };
 }
 
-const SITE_PAGES = ['index', 'demos', 'mcp'];
+const SITE_PAGES = ['index', 'demos', 'graphics', 'mcp'];
 const SCREENSHOT = process.env.SCREENSHOT === '1';
 const SCREENSHOT_DIR = process.env.SCREENSHOT_DIR || os.tmpdir();
 
@@ -122,7 +122,7 @@ async function checkDocsPage(browser, baseUrl) {
   for (const name of SITE_PAGES) {
     await page.goto(baseUrl + '/docs/' + name + '.html', { waitUntil: 'load' });
     check(await page.evaluate(() => typeof window.Apt === 'function' && window.$ === window.Apt), name + ': window.Apt is not defined');
-    check((await page.$$('nav a')).length === 5, name + ': nav should have 5 links');
+    check((await page.$$('nav a')).length === 6, name + ': nav should have 6 links');
     check((await page.getAttribute('nav a[aria-current]', 'href')) === (name === 'index' ? './' : name + '.html'), name + ': nav does not mark the current page');
   }
 
@@ -257,6 +257,57 @@ async function checkDocsPage(browser, baseUrl) {
   await noOverflow('demos');
   await shoot('demos');
 
+  // Graphics: SVG playground (namespaced elements via $.fn.attr) and the canvas flow field
+  await page.goto(baseUrl + '/docs/graphics.html', { waitUntil: 'load' });
+  const nCircles = () => page.evaluate(() => document.querySelectorAll('#svg circle').length);
+  check((await nCircles()) === 5, 'graphics: expected 5 starting circles');
+  check(await page.evaluate(() => [...document.querySelectorAll('#svg circle')].every((c) => c.namespaceURI === 'http://www.w3.org/2000/svg' && c.getBBox().width > 0)), 'graphics: circles are not rendered SVG elements');
+  const box = await page.locator('#svg').boundingBox();
+  await page.mouse.click(box.x + 20, box.y + 20);
+  check((await nCircles()) === 6, 'graphics: clicking the SVG did not add a circle');
+  check((await text(page, '#s-n')) === '6 circles', 'graphics: circle count not updated');
+  // Drag the big centre circle (200,150 in a 400x300 viewBox)
+  const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  await page.mouse.move(cx, cy); await page.mouse.down();
+  await page.mouse.move(cx + box.width / 4, cy, { steps: 5 }); await page.mouse.up();
+  check(await page.evaluate(() => [...document.querySelectorAll('#svg circle')].some((c) => c.getAttribute('cx') > 280 && c.getAttribute('r') == 60)), 'graphics: dragging did not move the circle');
+  check((await nCircles()) === 6, 'graphics: dragging added a circle');
+  await page.click('#s-add');
+  check((await nCircles()) === 36, 'graphics: Scatter did not add 30 circles');
+  const fills = await page.evaluate(() => [...document.querySelectorAll('#svg circle')].map((c) => c.getAttribute('fill')).join());
+  await page.click('#s-hue');
+  check((await page.evaluate(() => [...document.querySelectorAll('#svg circle')].map((c) => c.getAttribute('fill')).join())) !== fills, 'graphics: Recolor did not change the fills');
+  await page.click('#s-pop');
+  check(await page.evaluate(() => [...document.querySelectorAll('#svg circle')].every((c) => c.getAttribute('r') >= 15)), 'graphics: Pop small left small circles');
+  const [svgFile] = await Promise.all([page.waitForEvent('download'), page.click('#s-dl')]);
+  check(svgFile.suggestedFilename() === 'apt-playground.svg', 'graphics: SVG download missing');
+  const svgText = fs.readFileSync(await svgFile.path(), 'utf8');
+  check(svgText.startsWith('<svg') && svgText.includes('xmlns="http://www.w3.org/2000/svg"') && svgText.includes('<circle'), 'graphics: saved SVG is not a standalone SVG');
+  // Canvas: pixels move between frames, the slider and pause work, PNG saves
+  const frame = () => page.evaluate(() => { const c = document.querySelector('#cv'); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.reduce((a, v, i) => (a + v * (i % 97)) % 1e9, 0); });
+  const f1 = await frame(); await page.waitForTimeout(300);
+  check((await frame()) !== f1, 'graphics: canvas is not animating');
+  await page.fill('#pc', '1200'); await page.dispatchEvent('#pc', 'input');
+  check((await text(page, '#c-n')) === '1200 particles', 'graphics: particle slider did not apply');
+  await page.click('#c-go');
+  check((await text(page, '#c-go')) === 'Play', 'graphics: pause button label');
+  await page.waitForTimeout(100);
+  const f2 = await frame(); await page.waitForTimeout(300);
+  check((await frame()) === f2, 'graphics: canvas still animating while paused');
+  // SVG to canvas: the rasterized playground lands on the canvas
+  await page.click('#s-clr');
+  check((await nCircles()) === 0, 'graphics: Clear left circles');
+  await page.evaluate(() => { const s = document.querySelector('#svg'); s.innerHTML = '<rect width="400" height="300" fill="rgb(255,0,0)"/>'; });
+  await page.click('#s-cv');
+  await settle(page, () => { const c = document.querySelector('#cv'), d = c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data; return d[0] > 200 && d[1] < 40; });
+  check(await page.evaluate(() => { const c = document.querySelector('#cv'), d = c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data; return d[0] > 200 && d[1] < 40; }), 'graphics: Paint into canvas did not draw the SVG');
+  const [png] = await Promise.all([page.waitForEvent('download'), page.click('#c-dl')]);
+  check(fs.readFileSync(await png.path()).subarray(1, 4).toString() === 'PNG', 'graphics: saved canvas is not a PNG');
+  await page.click('#c-go');
+  await page.goto(baseUrl + '/docs/graphics.html', { waitUntil: 'load' });
+  await page.waitForTimeout(600);
+  await shoot('graphics');
+
   // MCP Apps: the host embeds mcp-app.html and they speak the MCP Apps protocol
   await page.goto(baseUrl + '/docs/mcp.html', { waitUntil: 'load' });
   const app = page.frameLocator('#app');
@@ -332,7 +383,7 @@ async function main() {
     }
 
     const d = await checkDocsPage(browser, baseUrl);
-    console.log('\nsite + MCP template (home, demos, MCP Apps, dist/mcp-app.html): ' + (d.checks - d.failures.length) + ' passed, ' + d.failures.length + ' failed (' + d.checks + ' checks)');
+    console.log('\nsite + MCP template (home, demos, graphics, MCP Apps, dist/mcp-app.html): ' + (d.checks - d.failures.length) + ' passed, ' + d.failures.length + ' failed (' + d.checks + ' checks)');
     for (const f of d.failures) console.log('  FAIL ' + f);
     for (const e of d.errors) console.log('  ERROR ' + e);
     if (d.failures.length > 0 || d.errors.length > 0) exitCode = 1;
