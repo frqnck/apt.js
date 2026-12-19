@@ -130,6 +130,28 @@ const ok = await $.src(&#39;theme.css&#39;, &#39;chart.js&#39;);    // no callba
 &lt;/script&gt;
 </code></pre>
 <p>Above we use the shorthand <code>$</code> to invoke <code>Apt</code>. Apt does not provide jQuery-like boilerplate methods, but rather exposes the <a target="_blank" rel="noopener" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array">native JavaScript Array methods</a> to keep the code base light, speedy and portable.</p>
+<h3>Canvas and SVG</h3>
+<h3>▶️ <a target="_blank" rel="noopener" href="https://frqnck.github.io/apt.js/docs/graphics.html">Live: Canvas and SVG</a></h3>
+<p>Apt.js works the same on SVG and canvas elements. The <a target="_blank" rel="noopener" href="https://frqnck.github.io/apt.js/docs/graphics.html">Graphics page</a> has an SVG playground (tap to add circles, drag to move them, save as <code>.svg</code>) and an animated canvas flow field (pointer interaction, save as <code>.png</code>), and can paint the SVG into the canvas. Its source is <a target="_blank" rel="noopener" href="https://github.com/frqnck/apt.js/blob/master/site/graphics.html"><code>site/graphics.html</code></a>. The key points:</p>
+<pre><code class="language-js">// SVG elements need their namespace: $(&#39;&lt;circle&gt;&#39;) would make an HTML element.
+// Create them with createElementNS and wrap them; a 3-line plugin adds attr().
+$.fn.attr = function (a) {
+  return this.each(function (e) { for (var k in a) e.setAttribute(k, a[k]) });
+};
+var svgEl = function (tag, a) {
+  return $(document.createElementNS(&#39;http://www.w3.org/2000/svg&#39;, tag)).attr(a);
+};
+
+$(&#39;#svg&#39;).append(svgEl(&#39;circle&#39;, { cx: 50, cy: 50, r: 20, fill: &#39;tomato&#39; }));
+
+// SVG collections are Arrays too
+$(&#39;#svg circle&#39;).filter(function (c) { return c.getAttribute(&#39;r&#39;) &lt; 15 })
+  .forEach(function (c) { c.remove() });
+
+// Canvas: apt.js wires the events, the 2D context does the drawing
+var g = $(&#39;#cv&#39;)[0].getContext(&#39;2d&#39;);
+$(&#39;#cv&#39;).on(&#39;pointermove&#39;, function (e) { g.fillRect(e.offsetX, e.offsetY, 2, 2) });
+</code></pre>
 <h2>Apt modules</h2>
 <h3>Bundle with <code>apt.js</code></h3>
 <details><summary><b>Core</b> - Provides the `Apt()` core objet/selector (and if free, it will also use the `$` shortand).</summary><p><pre><code class="language-js">`Apt()`	// Core `Apt` selector object returns a collection.
@@ -202,7 +224,7 @@ $ npm test
 <p><code>dist/</code> is generated from <code>src/</code> and committed to the repository. After changing <code>src/</code>, run:</p>
 <pre><code class="language-sh">$ npm run build
 </code></pre>
-<p>This writes <code>dist/apt.js</code>, <code>dist/apt.min.js</code> (the file <code>unpkg</code> and <code>main</code> point to) and <code>dist/apt-utils.min.js</code>, and prints their sizes. It also copies <code>dist/apt.min.js</code> to <code>docs/</code> and builds the site (home, demos, and an MCP Apps example with an embedded app) from its readable source in <code>site/</code>: shared nav and footer injected, sizes injected, CSS and inline JS minified. The build fails if any page plus the files it loads straight away reaches 15 KB. CI fails if the committed <code>dist/</code> or <code>docs/</code> is out of date.</p>
+<p>This writes <code>dist/apt.js</code>, <code>dist/apt.min.js</code> (the file <code>unpkg</code> and <code>main</code> point to), <code>dist/apt-utils.min.js</code>, <code>dist/apt-mcp.min.js</code>, the ES modules <code>dist/apt.mjs</code> and <code>dist/apt-mcp.mjs</code>, and the MCP App template <code>dist/mcp-app.html</code>, and prints their sizes. It also keeps this README&#39;s inline snippet and sizes in step, and builds the site in <code>docs/</code> from its readable source in <code>site/</code>: the home page, the DOM demos, the Canvas and SVG page and the MCP Apps example, with the shared nav and footer injected, sizes injected, and CSS and inline JS minified. The README and changelog are rendered for the site&#39;s modal, and the in-browser test pages are generated in <code>docs/test/</code>. The build fails if any page plus the files it loads straight away reaches 15 KB. CI fails if the committed <code>dist/</code>, <code>docs/</code> or README is out of date.</p>
 <p>This package is also available as a <a target="_blank" rel="noopener" href="https://badge.fury.io/js/apt.js"><img src="https://badge.fury.io/js/apt.js.svg" alt="npm version"></a></p>
 <h2>Contribution</h2>
 <p>⇄ <em><a target="_blank" rel="noopener" href="https://github.com/frqnck/apt.js/blob/master///github.com/frqnck/apt-js/blob/master/.github/CONTRIBUTING.md">Pull requests</a></em> and ★ <em>Stars</em> are always welcome. For bugs and feature request, please <a target="_blank" rel="noopener" href="https://github.com/frqnck/apt.js/blob/master///github.com/frqnck/apt-js/issues/new">open an issue</a>.</p>

@@ -127,6 +127,33 @@ Or source it from the unpkg CDN:
 
 Above we use the shorthand `$` to invoke `Apt`. Apt does not provide jQuery-like boilerplate methods, but rather exposes the [native JavaScript Array methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array) to keep the code base light, speedy and portable.
 
+### Canvas and SVG
+
+### :arrow_forward: [Live: Canvas and SVG](https://frqnck.github.io/apt.js/docs/graphics.html)
+
+Apt.js works the same on SVG and canvas elements. The [Graphics page](https://frqnck.github.io/apt.js/docs/graphics.html) has an SVG playground (tap to add circles, drag to move them, save as `.svg`) and an animated canvas flow field (pointer interaction, save as `.png`), and can paint the SVG into the canvas. Its source is [`site/graphics.html`](site/graphics.html). The key points:
+
+```js
+// SVG elements need their namespace: $('<circle>') would make an HTML element.
+// Create them with createElementNS and wrap them; a 3-line plugin adds attr().
+$.fn.attr = function (a) {
+  return this.each(function (e) { for (var k in a) e.setAttribute(k, a[k]) });
+};
+var svgEl = function (tag, a) {
+  return $(document.createElementNS('http://www.w3.org/2000/svg', tag)).attr(a);
+};
+
+$('#svg').append(svgEl('circle', { cx: 50, cy: 50, r: 20, fill: 'tomato' }));
+
+// SVG collections are Arrays too
+$('#svg circle').filter(function (c) { return c.getAttribute('r') < 15 })
+  .forEach(function (c) { c.remove() });
+
+// Canvas: apt.js wires the events, the 2D context does the drawing
+var g = $('#cv')[0].getContext('2d');
+$('#cv').on('pointermove', function (e) { g.fillRect(e.offsetX, e.offsetY, 2, 2) });
+```
+
 ## Apt modules
 
 ### Bundle with `apt.js`
@@ -254,7 +281,7 @@ $ CHROMIUM_PATH=/path/to/chrome npm test
 $ npm run build
 ~~~
 
-This writes `dist/apt.js`, `dist/apt.min.js` (the file `unpkg` and `main` point to) and `dist/apt-utils.min.js`, and prints their sizes. It also copies `dist/apt.min.js` to `docs/` and builds the site (home, demos, and an MCP Apps example with an embedded app) from its readable source in `site/`: shared nav and footer injected, sizes injected, CSS and inline JS minified. The build fails if any page plus the files it loads straight away reaches 15 KB. CI fails if the committed `dist/` or `docs/` is out of date.
+This writes `dist/apt.js`, `dist/apt.min.js` (the file `unpkg` and `main` point to), `dist/apt-utils.min.js`, `dist/apt-mcp.min.js`, the ES modules `dist/apt.mjs` and `dist/apt-mcp.mjs`, and the MCP App template `dist/mcp-app.html`, and prints their sizes. It also keeps this README's inline snippet and sizes in step, and builds the site in `docs/` from its readable source in `site/`: the home page, the DOM demos, the Canvas and SVG page and the MCP Apps example, with the shared nav and footer injected, sizes injected, and CSS and inline JS minified. The README and changelog are rendered for the site's modal, and the in-browser test pages are generated in `docs/test/`. The build fails if any page plus the files it loads straight away reaches 15 KB. CI fails if the committed `dist/`, `docs/` or README is out of date.
 
 This package is also available as a [![npm version](https://badge.fury.io/js/apt.js.svg)](https://badge.fury.io/js/apt.js)
 
