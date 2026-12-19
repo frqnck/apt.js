@@ -185,6 +185,7 @@ async function checkDocsPage(browser, baseUrl) {
 
   // Home: SVG chart, count-up stats and live page-weight ring
   await page.goto(baseUrl + '/docs/index.html', { waitUntil: 'load' });
+  check((await page.$$eval('.ex a', (as) => as.map((x) => x.getAttribute('href')).join())) === 'graphics.html,mcp.html,demos.html', 'home: Explore cards missing or out of order');
   check((await page.$$('#chart rect.bar')).length === 7, 'chart: expected 7 bars');
   await settle(page, () => document.querySelector('#chart').classList.contains('on'));
   check(await page.evaluate(() => document.querySelector('#chart').classList.contains('on')), 'chart: bars not animated in');

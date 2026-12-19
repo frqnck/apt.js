@@ -6,6 +6,12 @@
 <title>apt.js 2.0 · the smallest way to write an MCP App</title>
 <link rel="stylesheet" href="site.css">
 <style>
+.ex { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px }
+.ex a { display: block; color: inherit; text-decoration: none; transition: transform .2s, border-color .2s }
+.ex a:hover { transform: translateY(-3px); border-color: var(--a) }
+.ex svg { display: block; width: 100%; height: auto; border-radius: 10px; background: var(--bg); margin-bottom: 12px }
+.ex h3 { margin: 0 }
+.ex p { margin: 4px 0 0 }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: inherit }
 .sb { justify-content: space-between; flex-wrap: nowrap }
 .sb pre { flex: 1 }
@@ -42,6 +48,17 @@ $('#again').on('click', () =&gt;
 <div class="two" style="margin-top:16px">
 <div class="card"><h3>Use apt.js for</h3><p class="sub" style="margin:0">A small view for a tool result, written in minutes, served by a Python, Go or Node server with no JavaScript toolchain.</p></div>
 <div class="card"><h3>Use the official SDK for</h3><p class="sub" style="margin:0">Complex apps: React or Svelte with <code>@modelcontextprotocol/ext-apps</code> and a bundler. And plain JavaScript covers most general DOM work.</p></div>
+</div>
+</section>
+<section>
+<h2>Explore</h2>
+<div class="ex">
+<a class="card" href="graphics.html"><svg viewBox="0 0 240 120" aria-hidden="true"><path d="M0 92C60 18 130 122 240 28" stroke="url(#lg)" stroke-width="3" fill="none"/><path d="M0 58C70 112 150 2 240 72" stroke="url(#lg)" stroke-width="2" fill="none" opacity=".5"/><circle cx="72" cy="52" r="22" fill="#ec4899cc"/><circle cx="150" cy="72" r="30" fill="#22d3eecc"/><circle cx="202" cy="34" r="12" fill="#a3e635cc"/></svg>
+<h3>Canvas and SVG</h3><p class="sub">An SVG playground and a canvas flow field.</p></a>
+<a class="card" href="mcp.html"><svg viewBox="0 0 240 120" aria-hidden="true" fill="none" stroke="url(#lg)" stroke-linecap="round"><rect x="96" y="14" width="128" height="20" rx="10" fill="url(#lg)" stroke="none"/><path d="M26 52h90" stroke-width="20" style="stroke:var(--bar)"/><rect x="16" y="72" width="208" height="36" rx="8" stroke-width="2"/><path d="M34 98v-6m18 6v-14m18 14v-20m18 20v-4" stroke-width="8"/></svg>
+<h3>MCP App demo</h3><p class="sub">A mock chat host embeds an apt.js MCP App.</p></a>
+<a class="card" href="demos.html"><svg viewBox="0 0 240 120" aria-hidden="true"><path d="M24 24h48v24H24zm72 0h48v24H96zM24 72h48v24H24zm72 0h48v24H96zm72 0h48v24h-48z" stroke-width="16" stroke-linejoin="round" style="fill:var(--bar);stroke:var(--bar)"/><path d="M168 24h48v24h-48z" stroke-width="16" stroke-linejoin="round" fill="url(#lg)" stroke="url(#lg)"/></svg>
+<h3>DOM demos</h3><p class="sub">Eight live cards: loading, Array methods, events, JSON.</p></a>
 </div>
 </section>
 <section>
