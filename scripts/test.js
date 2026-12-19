@@ -12,7 +12,9 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..');
-const PAGES = ['/test/index.html', '/test/index-min.html'];
+// docs/test/ holds the published copies, which load QUnit and Sinon from jsDelivr:
+// those requests are answered from node_modules.
+const PAGES = ['/test/index.html', '/test/index-min.html', '/docs/test/index.html', '/docs/test/index-min.html'];
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -45,6 +47,8 @@ async function runPage(browser, baseUrl, pagePath) {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (err) => errors.push('uncaught: ' + err.message));
+  await page.route(/^https:\/\/cdn\.jsdelivr\.net\/npm\/(qunit|sinon)@[^/]+\//, (route) =>
+    route.fulfill({ path: path.join(ROOT, 'node_modules', route.request().url().replace(/^.*\/npm\/(qunit|sinon)@[^/]+\//, '$1/')) }));
 
   await page.goto(baseUrl + pagePath, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__aptResults && window.__aptResults.done, null, {

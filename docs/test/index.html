@@ -1,0 +1,46 @@
+<!-- Generated from test/index.html by npm run build. -->
+<!--
+
+// Apt.js
+// (c) 2009-2019 Franck Cassedanne (frqnck)
+// MIT license.
+
+-->
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8">
+		<meta name="description" content="apt.js - unit test suite">
+		<meta name="keywords" content="apt,qunit,library">
+		<meta name="author" content="Franck Cassedanne">
+		<meta name="viewport" content="width=device-width">
+		<title>Apt.js - Unit Test Suite (src)</title>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/qunit@2.26.0/qunit/qunit.css">
+		<script src="https://cdn.jsdelivr.net/npm/qunit@2.26.0/qunit/qunit.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/sinon@7.5.0/pkg/sinon.js"></script>
+		<script src="../../test/qunit-hooks.js"></script>
+		<script src="../../test/fixtures/apt-fixtures.js"></script>
+</head>
+<body>
+	<div id="qunit"></div>
+	<div id="apt-fixtures" style="display:none;border:2px dashed red;margin:1em;padding:1em;">
+	  <ul>
+		  <li class="f">foo</li>
+		  <li class="b">bar</li>
+		</ul>
+	  <button id="btn">Click</button>
+	</div>
+	<script>var from_src=true;</script>
+	<script src="../../src/apt-core.js"></script>
+	<script src="../../src/apt-src.js"></script>
+
+	<!-- test suites -->
+	<base href="../../test/suites/">
+	<script src="apt-core.js"></script>
+	<script src="apt-core_native.js"></script>
+	<script src="apt-event.js"></script>
+	<script src="apt-dom.js"></script>
+	<script src="apt-ajax.js"></script>
+	<script src="apt-src.js"></script>
+</body>
+</html>

@@ -116,6 +116,18 @@ async function main() {
     .replace(/(<!-- size:apt -->)[^<]*/, (m, a) => a + kb(outputs[0][1]))
     .replace(/(<!-- size:mcp -->)[^<]*/, (m, a) => a + kb(outputs[2][1])));
 
+  // The in-browser test pages, published under docs/test/. GitHub Pages serves the
+  // repository as it is (no node_modules), so QUnit and Sinon come from jsDelivr, pinned
+  // to the installed versions, and the tests, sources and dist/ from the repository root.
+  fs.mkdirSync(path.join(ROOT, 'docs/test'), { recursive: true });
+  const version = (m) => require(path.join(ROOT, 'node_modules', m, 'package.json')).version;
+  for (const page of ['index.html', 'index-min.html']) {
+    write('docs/test/' + page, '<!-- Generated from test/' + page + ' by npm run build. -->\n' + read('test/' + page)
+      .replace(/\.\.\/node_modules\/(qunit|sinon)\//g, (m, name) => 'https://cdn.jsdelivr.net/npm/' + name + '@' + version(name) + '/')
+      .replace(/(src|href)="\.\.\/(src|dist)\//g, '$1="../../$2/')
+      .replace(/(src|href)="\.\//g, '$1="../../test/'));
+  }
+
   // The site ships its own copies of the minified library and plugin, and shows the size.
   write('docs/apt-mcp.min.js', outputs[2][1]);
   const lib = outputs[0][1];
