@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>apt-mcp test view</title>
+<!-- Loaded in an iframe by test/suites/apt-mcp.js, which plays the MCP Apps host.
+     ?min loads the minified builds from dist/, otherwise the sources from src/. -->
+<script>
+  (function (files) {
+    for (var i = 0; i < files.length; i++) document.write('<script src="' + files[i] + '"><\/script>');
+  })(/[?&]min\b/.test(location.search)
+    ? ['../../dist/apt.min.js', '../../dist/apt-mcp.min.js']
+    : ['../../src/apt-core.js', '../../src/apt-ajax.js', '../../src/apt-event.js', '../../src/apt-dom.js',
+       '../../src/apt-src.js', '../../src/extra/apt-mcp.js']);
+</script>
+<script>
+  // Posts a message from this window to itself, so its source is not the host. The timer
+  // makes this page, not the calling test page, the sender.
+  function selfPost(m) { setTimeout(function () { postMessage(m, '*'); }); }
+</script>
+</head>
+<body><p>apt-mcp test view</p></body>
+</html>

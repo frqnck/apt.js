@@ -8,7 +8,7 @@ Apt.js 2.0 targets modern browsers. Internet Explorer (11 and below) is no longe
 
 Apt.js is now positioned as the smallest way to write an MCP App with no bundler.
 
-- New `src/extra/apt-mcp.js` / `dist/apt-mcp.min.js` (0.8 KB gzipped): `$.mcp(appInfo)` speaks the MCP Apps protocol (`2026-01-26`) over `postMessage`: the `ui/initialize` handshake, tool input and results, `callTool`, `message`, `openLink`, host requests such as `ui/resource-teardown`, theme changes (`<html data-theme>`) and automatic `size-changed` reports.
+- New `src/extra/apt-mcp.js` / `dist/apt-mcp.min.js` (0.8 KB gzipped): `$.mcp(appInfo)` speaks the MCP Apps protocol (`2026-01-26`) over `postMessage`: the `ui/initialize` handshake, tool input and results, `callTool`, `message`, `openLink`, host requests such as `ui/resource-teardown` (a handler that throws or rejects is answered with a JSON-RPC internal error), theme changes (`<html data-theme>`) and automatic `size-changed` reports.
 - New `dist/mcp-app.html`: a single-file MCP App template with apt.js and `$.mcp` inlined.
 - New `examples/node-server`: a minimal Node MCP server that serves the template as a `ui://` resource.
 

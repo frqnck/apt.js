@@ -19,7 +19,7 @@ QUnit and sinon are loaded from `node_modules`. The test pages are served by a s
 
 ## Writing tests
 
-Suites live in `test/suites/`. Each `*.js` file is loaded by both test pages; the `if(from_src)` guards load the source files only when testing `src/`.
+Suites live in `test/suites/`. Each `*.js` file is loaded by both test pages; the `if(from_src)` guards load the source files only when testing `src/`. `apt-mcp.js` loads `fixtures/mcp-view.html` in an iframe (sources or `?min` builds) and plays the MCP Apps host from the test page.
 
 ## Building dist files
 

@@ -68,8 +68,9 @@
 
             h = handlers[m.method];
             if ('id' in m) {
-                // A request from the host: answer with the handler's result, or {}
-                Promise.resolve(h && h(m.params)).then(
+                // A request from the host: answer with the handler's result, or {}.
+                // A handler that throws or rejects is answered with an internal error.
+                new Promise(function(ok) { ok(h && h(m.params)) }).then(
                     function(r) { send({ id: m.id, result: r || {} }) },
                     function(err) { send({ id: m.id, error: { code: -32603, message: String(err) } }) }
                 );
