@@ -29,9 +29,6 @@ h1 { font-size: clamp(2.6rem, 9vw, 4.6rem); margin: 10px 0 4px; letter-spacing: 
 .btn { display: inline-block; padding: 9px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font: inherit; font-size: .9rem; cursor: pointer; text-decoration: none }
 .p { background: linear-gradient(90deg, var(--a), var(--b)); border: 0; color: var(--on); font-weight: 600 }
 :focus-visible { outline: 2px solid var(--b); outline-offset: 2px }
-.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: inherit }
-.sb { justify-content: space-between; flex-wrap: nowrap }
-.sb pre { flex: 1 }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; min-width: 0 }
 .sub, small, .stat span { color: var(--mute) }
 section { margin: 64px 0 }
@@ -44,5 +41,5 @@ h3 { margin: 0 0 2px; font-size: 1rem }
 pre, code, .out { font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace }
 pre { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; overflow: auto; margin: 10px 0; color: var(--code) }
 
-footer { color: var(--mute); font-size: .85rem; padding: 28px 20px 44px; border-top: 1px solid var(--line) }
+footer { color: var(--mute); font-size: .85rem; padding: 28px 20px 44px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } @view-transition { navigation: none } }

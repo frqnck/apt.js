@@ -152,7 +152,7 @@ const nav = (current) => '<nav><div><a href="./"><svg width="24" height="24" vie
   SITE_PAGES.filter((p) => p[1]).map(([name, label]) =>
     '<a href="' + (name === 'index' ? './' : name + '.html') + '"' + (name === current ? ' aria-current="page"' : '') + '>' + label + '</a>').join('') +
   '<a href="https://github.com/frqnck/apt.js">GitHub</a>' +
-  '<button id="tt" aria-label="Toggle light theme" title="Toggle light theme"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+  '<button id="tt" aria-label="Toggle light theme"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
   '<g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></g>' +
   '<path class="moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div></nav>';
 
@@ -166,6 +166,12 @@ const THEME_SCRIPT = `<script>
   try { saved = localStorage.theme } catch (e) {}
   d.dataset.theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
   addEventListener('click', e => {
+    // README, tests, changelog: open in the modal, loaded with $.src() on first use
+    const m = e.target.closest('[data-m]');
+    if (m && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault();
+      window.M ? M(m) : $.src('modal.js').then(() => M(m));
+    }
     if (!e.target.closest('#tt')) return;
     const t = d.dataset.theme == 'light' ? 'dark' : 'light',
       flip = () => { d.dataset.theme = t; };
@@ -176,11 +182,31 @@ const THEME_SCRIPT = `<script>
 }
 </script>`;
 
-const FOOTER = '<footer>apt.js ' + pkg.version + ' · MIT · © 2009–2026 Franck Cassedanne · ' +
-  '<a href="https://github.com/frqnck/apt.js/blob/master/CHANGELOG.md">Changelog</a></footer>';
+const GH = 'https://github.com/frqnck/apt.js';
+// The README, test and changelog links open in the site's modal (site/modal.js); their
+// hrefs stay the fallback for a new tab or no JavaScript.
+const FOOTER = '<footer><span>apt.js ' + pkg.version + ' · 🏈 Array Prototype Touchdown · MIT · © 2009–2026 Franck Cassedanne</span>' +
+  '<span><a data-m="readme.html" href="' + GH + '#readme">README</a> · ' +
+  '<a data-m="test/index.html" href="test/index.html">Test in your browser</a> · ' +
+  '<a data-m="changelog.html" href="' + GH + '/blob/master/CHANGELOG.md">Changelog</a></span></footer>';
+
+// Renders a Markdown file of the repository to an HTML fragment for the modal: GitHub
+// emoji shortcodes become emoji, repository-relative links point at GitHub, and links
+// leave the site in a new tab.
+const EMOJI = { rocket: '🚀', football: '🏈', arrow_forward: '▶️' };
+function markdownFragment(file) {
+  const { marked } = require('marked');
+  return marked.parse(read(file).replace(/:([a-z_]+):/g, (m, k) => EMOJI[k] || m))
+    .replace(/href="(?!https?:|#|mailto:)([^"]+)"/g, (m, url) => 'href="' + GH + '/blob/master/' + url + '"')
+    .replace(/<a href="http/g, '<a target="_blank" rel="noopener" href="http');
+}
 
 async function buildSite(lib) {
   write('docs/site.css', minifyCss(read('site/site.css')) + '\n');
+  // Loaded on demand, so outside the page budgets
+  write('docs/modal.js', (await minified(read('site/modal.js'), '/*! apt.js site modal | MIT */')));
+  write('docs/readme.html', markdownFragment('README.md'));
+  write('docs/changelog.html', markdownFragment('CHANGELOG.md'));
   const pages = {};
   for (const [name] of SITE_PAGES) {
     const src = read('site/' + name + '.html');

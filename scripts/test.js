@@ -89,11 +89,12 @@ async function checkDocsPage(browser, baseUrl) {
 
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, colorScheme: 'dark' });
   page.on('pageerror', (err) => errors.push('uncaught: ' + err.message));
+  // The test suite shown in the modal requests missing files on purpose; those don't count.
   page.on('console', (msg) => {
-    if (msg.type() === 'error') errors.push('console: ' + msg.text());
+    if (msg.type() === 'error' && !/never-load/.test(msg.location().url || "")) errors.push('console: ' + msg.text());
   });
   page.on('response', (res) => {
-    if (res.status() >= 400) errors.push('HTTP ' + res.status() + ' ' + res.url());
+    if (res.status() >= 400 && !/never-load/.test(res.url())) errors.push('HTTP ' + res.status() + ' ' + res.url());
   });
 
   // External hosts are stubbed so the checks run offline and deterministically.
@@ -140,6 +141,47 @@ async function checkDocsPage(browser, baseUrl) {
   await page.click('#tt');
   await settle(page, () => document.documentElement.dataset.theme === 'dark');
   check((await theme()) === 'dark', 'theme: toggle did not switch back to dark');
+
+  // Footer: README, tests and changelog open in the modal, loaded with $.src() on first click
+  await page.route(/^https:\/\/cdn\.jsdelivr\.net\/npm\/(qunit|sinon)@[^/]+\//, (route) =>
+    route.fulfill({ path: path.join(ROOT, 'node_modules', route.request().url().replace(/^.*\/npm\/(qunit|sinon)@[^/]+\//, '$1/')) }));
+  await page.route('https://badge.fury.io/**', stub('<svg xmlns="http://www.w3.org/2000/svg"/>', 'image/svg+xml'));
+  await page.goto(baseUrl + '/docs/index.html', { waitUntil: 'load' });
+  check((await text(page, 'footer')).includes('🏈 Array Prototype Touchdown'), 'footer: missing the 🏈 tagline');
+  check(await page.evaluate(() => !window.M && !document.querySelector('script[src="modal.js"]')), 'modal: modal.js should not load up front');
+  await page.click('footer a[data-m="readme.html"]');
+  await settle(page, () => document.querySelector('#md[open] article h2'));
+  check(await page.evaluate(() => document.querySelector('#md').open), 'modal: README did not open');
+  check((await text(page, '#md article')).includes('MCP Apps quick start'), 'modal: README content missing');
+  check((await text(page, '#mt')) === 'README', 'modal: wrong title');
+  check(await page.evaluate(() => document.querySelector('#md .mh a').href.endsWith('#readme')), 'modal: new-tab link wrong');
+  check(page.url().endsWith('/docs/index.html'), 'modal: the page navigated away');
+  await page.click('#md .mh button');
+  await settle(page, () => document.querySelector('#md .mb').innerHTML === '');
+  check(await page.evaluate(() => !document.querySelector('#md').open && document.querySelector('#md .mb').innerHTML === ''), 'modal: close button did not close and empty it');
+  await page.click('footer a[data-m="changelog.html"]');
+  await settle(page, () => document.querySelector('#md[open] article h2'));
+  check((await text(page, '#md article')).includes('Breaking changes'), 'modal: changelog content missing');
+  await page.keyboard.press('Escape');
+  check(await page.evaluate(() => !document.querySelector('#md').open), 'modal: Esc did not close it');
+  await page.click('footer a[data-m="test/index.html"]');
+  check(await page.evaluate(() => document.querySelectorAll('script[src="modal.js"]').length === 1), 'modal: modal.js loaded more than once');
+  const suite = page.frameLocator('#md iframe');
+  await page.waitForFunction(() => {
+    const f = document.querySelector('#md iframe');
+    return f && f.contentWindow.__aptResults && f.contentWindow.__aptResults.done;
+  }, null, { timeout: 120000 }).catch(() => {});
+  const run = await page.evaluate(() => document.querySelector('#md iframe').contentWindow.__aptResults.done);
+  check(run && run.failed === 0 && run.passed > 200, 'modal: test suite in the modal did not pass (' + JSON.stringify(run) + ')');
+  check((await suite.locator('#qunit-banner').count()) === 1, 'modal: QUnit page not shown');
+  if (SCREENSHOT) {
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'site-modal-tests.png') });
+    await page.keyboard.press('Escape');
+    await page.click('footer a[data-m="readme.html"]');
+    await settle(page, () => document.querySelector('#md[open] article h2'));
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'site-modal-readme.png') });
+  }
+  await page.unroute(/^https:\/\/cdn\.jsdelivr\.net\/npm\/(qunit|sinon)@[^/]+\//);
 
   // Home: SVG chart, count-up stats and live page-weight ring
   await page.goto(baseUrl + '/docs/index.html', { waitUntil: 'load' });
@@ -225,7 +267,7 @@ async function checkDocsPage(browser, baseUrl) {
   }
   await app.locator('rect').first().waitFor({ timeout: 10000 }).catch(() => null);
   check((await app.locator('rect').count()) === 4, 'mcp: app did not draw 4 bars from the tool result');
-  check((await app.locator('#st').textContent()).includes('29× smaller'), 'mcp: app did not show the tool result text');
+  check((await app.locator('#st').textContent()).includes('27× smaller'), 'mcp: app did not show the tool result text');
   check(await page.evaluate(() => parseInt(document.querySelector('#app').style.height, 10) > 150), 'mcp: host did not apply size-changed');
   await page.waitForTimeout(400); // let the iframe finish its height transition
   await app.locator('#gz').click();

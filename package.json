@@ -48,6 +48,7 @@
     "test": "node scripts/test.js"
   },
   "devDependencies": {
+    "marked": "^18.4.2",
     "playwright": "^1.63.0",
     "qunit": "2.26.0",
     "sinon": "^7.5.0",

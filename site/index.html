@@ -6,6 +6,9 @@
 <title>apt.js 2.0 · the smallest way to write an MCP App</title>
 <link rel="stylesheet" href="site.css">
 <style>
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: inherit }
+.sb { justify-content: space-between; flex-wrap: nowrap }
+.sb pre { flex: 1 }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; margin-top: 40px; text-align: left }
 .stat b { display: block; font-size: 2.2rem; line-height: 1.2; font-variant-numeric: tabular-nums; letter-spacing: -.03em }
 .bar { transform: scaleX(0); transform-box: fill-box; transition: transform 1.4s cubic-bezier(.2, .8, .2, 1) }

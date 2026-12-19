@@ -20,7 +20,7 @@
 <!-- nav:mcp -->
 <header>
 <h1><span class="g">MCP Apps</span></h1>
-<p class="lead">MCP servers can return an interactive UI with a tool result. Below, a mock chat host embeds a real MCP App built with apt.js.</p>
+<p class="lead">An MCP server can return a UI with a tool result. Here a mock chat host embeds a real apt.js MCP App.</p>
 </header>
 <main>
 <section style="margin-top:32px">
@@ -28,28 +28,28 @@
 <div class="card chat" id="chat">
 <div class="msg me">How big is apt.js next to jQuery?</div>
 <div class="msg">Calling <code>compare_sizes</code>…</div>
-<iframe id="app" src="mcp-app.html" sandbox="allow-scripts" title="Size report, an MCP App"></iframe>
+<iframe id="app" src="mcp-app.html" sandbox="allow-scripts" title="Size report"></iframe>
 </div>
 <div class="card"><h3>Protocol log</h3>
-<small>→ host to app · ← app to host, JSON-RPC over postMessage. Try the theme toggle.</small>
+<small>→ host to app · ← app to host (JSON-RPC over postMessage). Try the theme toggle.</small>
 <ul id="log"></ul></div>
 </div>
 </section>
 <section>
 <h2>On the server</h2>
-<p class="sub">The tool points at a <code>ui://</code> resource that the host renders sandboxed. With <code>@modelcontextprotocol/ext-apps</code>:</p>
+<p class="sub">The tool points at a <code>ui://</code> resource the host renders sandboxed:</p>
 <pre>import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE }
   from '@modelcontextprotocol/ext-apps/server'
 
 registerAppTool(server, 'compare_sizes', {
   description: 'Compare library sizes',
-  _meta: { ui: { resourceUri: 'ui://apt/size-report.html' } }
+  _meta: { ui: { resourceUri: 'ui://apt/sizes.html' } }
 }, compareSizes)
 
-registerAppResource(server, 'Size report', 'ui://apt/size-report.html', {},
-  async () => ({ contents: [{ uri: 'ui://apt/size-report.html',
+registerAppResource(server, 'sizes', 'ui://apt/sizes.html', {},
+  async () => ({ contents: [{ uri: 'ui://apt/sizes.html',
     mimeType: RESOURCE_MIME_TYPE, text: html }] }))</pre>
-<p class="sub">The view, <a href="mcp-app.html">mcp-app.html</a>, is apt.js plus ~60 lines. No SDK.</p>
+<p class="sub">The view, <a href="mcp-app.html">mcp-app.html</a>, is apt.js and <code>$.mcp</code>. No SDK, no build.</p>
 </section>
 </main>
 <!-- footer -->
@@ -58,7 +58,7 @@ registerAppResource(server, 'Size report', 'ui://apt/size-report.html', {},
 // Runs at once (not on DOM-ready) so the listener is in place before the iframe says hello.
 {
   const frame = $('#app')[0], args = { libraries: ['jQuery', 'Zepto', 'Umbrella', 'apt.js'], gzip: true },
-    sizes = { jQuery: [87533, 30209], Zepto: [26386, 9783], Umbrella: [8288, 2634], 'apt.js': [2088, 1043] };
+    sizes = { jQuery: [87533, 30209], Zepto: [26386, 9783], Umbrella: [8288, 2634], 'apt.js': [2300, 1125] };
 
   // The "server side" of compare_sizes, run here so the demo works offline
   const compareSizes = a => {
@@ -77,9 +77,9 @@ registerAppResource(server, 'Size report', 'ui://apt/size-report.html', {},
 
   const handle = {
     'ui/initialize': () => ({
-      protocolVersion: '2026-01-26', hostInfo: { name: 'apt.js demo host', version: '1.0.0' },
-      hostCapabilities: { serverTools: {}, openLinks: {}, message: { text: {} } },
-      hostContext: { theme: document.documentElement.dataset.theme, displayMode: 'inline', toolInfo: { tool: { name: 'compare_sizes' } } }
+      protocolVersion: '2026-01-26', hostInfo: { name: 'demo host', version: '1.0.0' },
+      hostCapabilities: { serverTools: {}, openLinks: {}, message: {} },
+      hostContext: { theme: document.documentElement.dataset.theme, toolInfo: { tool: { name: 'compare_sizes' } } }
     }),
     'ui/notifications/initialized': () => {
       post({ method: 'ui/notifications/tool-input', params: { arguments: args } });
@@ -88,7 +88,7 @@ registerAppResource(server, 'Size report', 'ui://apt/size-report.html', {},
     'tools/call': p => compareSizes(p.arguments),
     'ui/message': p => {
       say(p.content[0].text, 1);
-      setTimeout(() => say('It skips the boilerplate: collections are real Arrays, so the native methods do the work.'), 500);
+      setTimeout(() => say('Its collections are real Arrays, so native methods do the work.'), 500);
       return {};
     },
     'ui/open-link': p => (open(p.url, '_blank', 'noopener'), {}),
