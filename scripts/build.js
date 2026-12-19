@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Builds dist/apt.js, dist/apt.min.js and dist/apt-utils.min.js from src/.
+// Also copies dist/apt.min.js to docs/ and writes its sizes into docs/index.html.
 'use strict';
 
 const fs = require('fs');
@@ -14,9 +15,29 @@ const BANNER = '/*! apt.js v' + pkg.version + ' | ' + pkg.license + ' License | 
 // Modules concatenated (in order) into the AMD-style wrapper of src/_amd.js.
 const MODULES = ['apt-core', 'apt-ajax', 'apt-event', 'apt-dom', 'apt-src'];
 
+const DOCS_LIB = 'docs/apt.min.js';
+const DOCS_INDEX = 'docs/index.html';
+const SIZE_START = '<!-- size:start -->';
+const SIZE_END = '<!-- size:end -->';
+
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const write = (f, s) => fs.writeFileSync(path.join(ROOT, f), s);
 const gzipSize = (s) => zlib.gzipSync(s, { level: 9 }).length;
+const thousands = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+// Replaces the delimited size region of docs/index.html. Idempotent: the same
+// sizes always produce the same file.
+function injectSizes(html, raw, gz) {
+  const start = html.indexOf(SIZE_START);
+  const end = html.indexOf(SIZE_END);
+  if (start < 0 || end < start) throw new Error(DOCS_INDEX + ': missing size placeholder');
+  const block =
+    SIZE_START +
+    '<span class="badge">' + thousands(raw) + ' B minified</span>' +
+    '<span class="badge">' + thousands(gz) + ' B gzip</span>' +
+    SIZE_END;
+  return html.slice(0, start) + block + html.slice(end + SIZE_END.length);
+}
 
 // Drop the leading "//" header comments and blank lines of a module.
 function stripHeader(src) {
@@ -68,6 +89,12 @@ async function main() {
     write(file, code);
     console.log(file.padEnd(22) + pad(code.length) + pad(gzipSize(code)));
   }
+
+  // The site ships its own copy of the minified library and shows its size.
+  const lib = outputs[0][1];
+  write(DOCS_LIB, lib);
+  write(DOCS_INDEX, injectSizes(read(DOCS_INDEX), lib.length, gzipSize(lib)));
+  console.log('docs/apt.min.js and docs/index.html sizes updated');
 }
 
 function pad(n) {

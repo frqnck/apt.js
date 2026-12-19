@@ -1,0 +1,14 @@
+{
+  "name": "apt.js",
+  "version": "2.0.0",
+  "features": [
+    "Selectors that return native Array methods",
+    "Element creation with $() and append()",
+    "Several classes in one addClass() call",
+    "css() keeps the other inline styles",
+    "Events with on() and off()",
+    "Ajax with $.ajax()",
+    "CSS and JS loading with $.src()",
+    "Extensions through $.fn"
+  ]
+}

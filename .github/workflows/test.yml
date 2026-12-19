@@ -21,7 +21,7 @@ jobs:
 
       - run: npm run build
 
-      - name: Check committed dist/ is up to date
-        run: git diff --exit-code dist/
+      - name: Check committed dist/ and docs/ are up to date
+        run: git diff --exit-code dist/ docs/
 
       - run: npm test

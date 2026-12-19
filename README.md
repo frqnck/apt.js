@@ -1,6 +1,8 @@
 # :rocket: Apt.js – a few bytes long in-browser library
 [![npm version](https://badge.fury.io/js/apt.js.svg)](https://badge.fury.io/js/apt.js)
 
+### :arrow_forward: [Live demo](https://frqnck.github.io/apt.js/)
+
 Minimalist, fast, rather-slim and pretty concise JavaScript library. Provides the flavour of both *jQuery* and *RequireJS* without the payload. ***Small enough to be embedded in any first-byte***.
 
 > We have used this in production on Info.com and other properties since early 2009. It allowed us to reduce the payloads of our pages considerably to a just a few KBs and the number of subsequent includes/requests to just a few. Gave us immediate page rendering as it is non-blocking, reduced bandwidth consumption, and is great with mobile traffic...
@@ -180,7 +182,7 @@ $ CHROMIUM_PATH=/path/to/chrome npm test
 $ npm run build
 ~~~
 
-This writes `dist/apt.js`, `dist/apt.min.js` (the file `unpkg` and `main` point to) and `dist/apt-utils.min.js`, and prints their sizes. CI fails if the committed `dist/` is out of date.
+This writes `dist/apt.js`, `dist/apt.min.js` (the file `unpkg` and `main` point to) and `dist/apt-utils.min.js`, and prints their sizes. It also copies `dist/apt.min.js` to `docs/apt.min.js` and updates the size badge in `docs/index.html`. CI fails if the committed `dist/` or `docs/` is out of date.
 
 This package is also available as a [![npm version](https://badge.fury.io/js/apt.js.svg)](https://badge.fury.io/js/apt.js)
 

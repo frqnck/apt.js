@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>apt.js 2.0.0 - a few bytes long in-browser library</title>
+<meta name="description" content="apt.js 2.0.0: a few bytes long in-browser library. The jQuery and RequireJS flavour without the payload.">
+<meta name="author" content="Franck Cassedanne">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --text: #1c1c20;
+  --muted: #55565e;
+  --accent: #4a2fc2;
+  --accent-text: #ffffff;
+  --border: #e3e3e8;
+  --code-bg: #f2f2f5;
+  --focus: #4a2fc2;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.55;
+  background: var(--bg);
+  color: var(--text);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111114;
+    --surface: #18181d;
+    --text: #ececf1;
+    --muted: #b5b6bf;
+    --accent: #b9a8ff;
+    --accent-text: #111114;
+    --border: #2c2c34;
+    --code-bg: #0c0c0f;
+    --focus: #b9a8ff;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, pre:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.skip {
+  position: absolute; left: 8px; top: -48px;
+  background: var(--accent); color: var(--accent-text);
+  padding: 8px 12px; border-radius: 6px; z-index: 10;
+}
+.skip:focus { top: 8px; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+/* Hero */
+.hero { border-bottom: 1px solid var(--border); padding: 56px 0 40px; }
+.eyebrow { margin: 0 0 8px; color: var(--muted); font-size: .9rem; letter-spacing: .04em; text-transform: uppercase; }
+.hero h1 { margin: 0; font-size: clamp(2.6rem, 8vw, 4rem); line-height: 1.05; letter-spacing: -.02em; }
+.tagline { margin: 12px 0 24px; font-size: clamp(1.1rem, 2.6vw, 1.35rem); color: var(--muted); max-width: 40em; }
+.badges { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.badge {
+  display: inline-block; padding: 4px 12px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface);
+  font-size: .875rem; text-decoration: none; color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+a.badge:hover { border-color: var(--accent); }
+nav.top { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 16px; font-size: .95rem; }
+nav.top a { text-decoration: none; }
+nav.top a:hover { text-decoration: underline; }
+
+/* Sections */
+main section { padding: 40px 0 8px; }
+h2 { font-size: 1.6rem; margin: 0 0 12px; letter-spacing: -.01em; }
+h3 { font-size: 1.12rem; margin: 0 0 6px; }
+p { margin: 0 0 12px; }
+.lede { color: var(--muted); max-width: 46em; }
+ul.plain { margin: 0; padding-left: 20px; }
+ul.plain li { margin-bottom: 6px; }
+
+/* Code */
+pre {
+  margin: 0; padding: 14px 16px; background: var(--code-bg); border-radius: 8px;
+  overflow-x: auto; font-size: .875rem; line-height: 1.5;
+}
+code, pre, output.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+:not(pre) > code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+
+/* Install */
+.install-grid { display: grid; gap: 16px; }
+.snippet { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.snippet-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 12px 8px 16px; border-bottom: 1px solid var(--border); font-size: .9rem; color: var(--muted);
+}
+.snippet pre { border-radius: 0; background: transparent; }
+button {
+  font: inherit; font-size: .875rem; cursor: pointer;
+  background: var(--accent); color: var(--accent-text);
+  border: 0; border-radius: 6px; padding: 6px 12px; min-height: 36px;
+}
+button.secondary {
+  background: transparent; color: var(--text); border: 1px solid var(--border);
+}
+button:hover { filter: brightness(1.08); }
+
+/* Demos */
+.demos { display: grid; gap: 20px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.card header p { color: var(--muted); margin: 0 0 16px; }
+.demo { display: grid; gap: 16px; }
+.result { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; min-width: 0; }
+.result > * { max-width: 100%; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.out {
+  display: block; min-height: 1.6em; padding: 6px 10px; border-radius: 6px;
+  background: var(--code-bg); font-size: .9rem; overflow-wrap: anywhere; width: 100%;
+}
+.out-label { font-size: .85rem; color: var(--muted); }
+#fruit, #created-list, #json-list { margin: 0; padding-left: 22px; }
+#fruit li, #created-list li, #json-list li { margin-bottom: 2px; }
+#class-box, #css-box, #toggle-target {
+  display: block; padding: 10px 14px; border-radius: 8px;
+  border: 1px dashed var(--border); width: 100%; min-height: 3em;
+}
+#css-box { color: var(--text); }
+#class-box.is-active { border-style: solid; border-color: var(--accent); }
+#class-box.highlight { background: var(--code-bg); }
+#class-box.rounded { border-radius: 999px; }
+#toggle-target { background: var(--code-bg); }
+.demo-loaded { border-left: 4px solid currentColor; padding-left: 10px; }
+.count-value { font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 2ch; }
+
+/* Whats new */
+.two-col { display: grid; gap: 24px; }
+
+/* Footer */
+footer { margin-top: 48px; border-top: 1px solid var(--border); padding: 24px 0 40px; color: var(--muted); font-size: .9rem; }
+footer p { margin: 0 0 4px; }
+
+/* Responsive */
+@media (min-width: 760px) {
+  .hero { padding: 80px 0 56px; }
+  .install-grid { grid-template-columns: 1fr 1fr; }
+  .demo { grid-template-columns: 1.1fr 0.9fr; align-items: start; }
+  .two-col { grid-template-columns: 1fr 1fr; }
+  .card { padding: 24px; }
+}
+@media (max-width: 380px) {
+  .wrap { padding: 0 14px; }
+  .card { padding: 14px; }
+  pre { font-size: .8rem; padding: 12px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Version 2.0.0</p>
+    <h1>apt.js</h1>
+    <p class="tagline">A few bytes long in-browser library &mdash; jQuery &amp; RequireJS flavour without the payload</p>
+    <ul class="badges" aria-label="Library facts">
+      <li><!-- size:start --><span class="badge">2,088 B minified</span><span class="badge">1,043 B gzip</span><!-- size:end --></li>
+      <li><a class="badge" href="https://github.com/frqnck/apt.js">GitHub</a></li>
+      <li><a class="badge" href="https://www.npmjs.com/package/apt.js">npm</a></li>
+      <li><a class="badge" href="test/index.html">Test suite</a></li>
+    </ul>
+    <nav class="top" aria-label="On this page">
+      <a href="#install">Install</a>
+      <a href="#demos">Live demos</a>
+      <a href="#whats-new">What's new in v2</a>
+      <a href="#resources">Resources</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+
+    <section id="install" aria-labelledby="install-h">
+      <h2 id="install-h">Install</h2>
+      <p class="lede">Ideally the content of <code>apt.min.js</code> goes straight into the <code>&lt;head&gt;</code> of your page. Or load it from a CDN, or install it from npm.</p>
+      <div class="install-grid">
+        <div class="snippet">
+          <div class="snippet-head">
+            <span>Script tag (unpkg)</span>
+            <button type="button" class="copy" data-copy='<script src="https://unpkg.com/apt.js/dist/apt.min.js"></script>'>Copy</button>
+          </div>
+          <pre tabindex="0"><code>&lt;script src="https://unpkg.com/apt.js/dist/apt.min.js"&gt;&lt;/script&gt;</code></pre>
+        </div>
+        <div class="snippet">
+          <div class="snippet-head">
+            <span>npm</span>
+            <button type="button" class="copy" data-copy="npm i apt.js">Copy</button>
+          </div>
+          <pre tabindex="0"><code>npm i apt.js</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="demos" aria-labelledby="demos-h">
+      <h2 id="demos-h">Live demos</h2>
+      <p class="lede">Every control on this page is wired with apt.js. Each card shows the code next to a working result.</p>
+      <div class="demos">
+
+        <article class="card" aria-labelledby="demo-a-h">
+          <header>
+            <h3 id="demo-a-h">a. Selectors and native Array methods</h3>
+            <p>A selector returns a collection, so the native <code>filter</code>, <code>map</code> and <code>reverse</code> work on it.</p>
+          </header>
+          <div class="demo">
+            <pre tabindex="0"><code>var out = $('#fruit li')
+  .filter(function (el) { return el.textContent.length &gt; 4 })
+  .map(function (el) { return el.textContent.toUpperCase() })
+  .reverse();</code></pre>
+            <div class="result">
+              <ul id="fruit">
+                <li>Apple</li>
+                <li>Banana</li>
+                <li>Cherry</li>
+                <li>Date</li>
+                <li>Elderberry</li>
+              </ul>
+              <div class="controls"><button type="button" id="run-a">Run again</button></div>
+              <p class="out-label" id="out-a-label">Result</p>
+              <output class="out" id="out-a" for="run-a" aria-labelledby="out-a-label"></output>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" aria-labelledby="demo-b-h">
+          <header>
+            <h3 id="demo-b-h">b. Create elements and append them</h3>
+            <p><code>$()</code> with an HTML string creates a new element, and <code>append()</code> adds it to the page.</p>
+          </header>
+          <div class="demo">
+            <pre tabindex="0"><code>var li = $('&lt;li&gt;Created with $() #' + added + '&lt;/li&gt;');
+$('#created-list').append(li);</code></pre>
+            <div class="result">
+              <ol id="created-list">
+                <li>Existing item</li>
+                <li>Another existing item</li>
+              </ol>
+              <div class="controls"><button type="button" id="add-item">Append an item</button></div>
+              <p class="out-label" id="created-count-label">Items in the list</p>
+              <output class="out" id="created-count" aria-labelledby="created-count-label"></output>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" aria-labelledby="demo-c-h">
+          <header>
+            <h3 id="demo-c-h">c. Add and remove several classes</h3>
+            <p><code>addClass()</code> and <code>removeClass()</code> take space-separated class names.</p>
+          </header>
+          <div class="demo">
+            <pre tabindex="0"><code>$('#class-box').addClass('is-active  highlight   rounded');
+$('#class-box').removeClass('highlight rounded');</code></pre>
+            <div class="result">
+              <div id="class-box">Class demo box</div>
+              <div class="controls">
+                <button type="button" id="add-classes">Add classes</button>
+                <button type="button" id="remove-classes" class="secondary">Remove two</button>
+              </div>
+              <p class="out-label" id="class-out-label">class attribute</p>
+              <output class="out" id="class-out" aria-labelledby="class-out-label"></output>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" aria-labelledby="demo-d-h">
+          <header>
+            <h3 id="demo-d-h">d. Set one style, keep the others</h3>
+            <p><code>css()</code> sets a single property with <code>style.setProperty()</code>, so the border and padding stay.</p>
+          </header>
+          <div class="demo">
+            <pre tabindex="0"><code>$('#css-box').css('color', 'rebeccapurple');</code></pre>
+            <div class="result">
+              <div id="css-box" style="border: 2px solid var(--accent); border-radius: 8px; padding: 12px 16px;">Border, padding and radius are set inline</div>
+              <div class="controls"><button type="button" id="set-colour">Toggle text colour</button></div>
+              <p class="out-label" id="css-out-label">style attribute</p>
+              <output class="out" id="css-out" aria-labelledby="css-out-label"></output>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" aria-labelledby="demo-e-h">
+          <header>
+            <h3 id="demo-e-h">e. Events with on() and off()</h3>
+            <p>Attach a listener with <code>on()</code> and detach the same function with <code>off()</code>.</p>
+          </header>
+          <div class="demo">
+            <pre tabindex="0"><code>var clicks = 0;
+function count() { clicks++; }
+
+$('#count-btn').on('click', count);   // attach
+$('#count-btn').off('click', count);  // detach</code></pre>
+            <div class="result">
+              <div class="controls">
+                <button type="button" id="count-btn">Click me</button>
+                <button type="button" id="count-toggle" class="secondary">Listener on</button>
+              </div>
+              <p class="out-label" id="count-out-label">Clicks counted</p>
+              <output class="count-value" id="count-out" aria-labelledby="count-out-label">0</output>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" aria-labelledby="demo-f-h">
+          <header>
+            <h3 id="demo-f-h">f. Fetch JSON with $.ajax()</h3>
+            <p>Loads <a href="demo.json">demo.json</a> with XMLHttpRequest and renders it.</p>
+          </header>
+          <div class="demo">
+            <pre tabindex="0"><code>$.ajax('demo.json', function (text, ok) {
+  var data = JSON.parse(text);
+  // render data.features
+});</code></pre>
+            <div class="result">
+              <p class="out-label" id="json-status" role="status">Loading demo.json...</p>
+              <ul id="json-list" aria-label="Features from demo.json"></ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" aria-labelledby="demo-g-h">
+          <header>
+            <h3 id="demo-g-h">g. Load CSS and JS together with $.src()</h3>
+            <p>Loads <a href="demo.css">demo.css</a> and <a href="demo.js">demo.js</a> in one call. The callback reports whether both loaded.</p>
+          </header>
+          <div class="demo">
+            <pre tabindex="0"><code>$.src('demo.css', 'demo.js', function (ok) {
+  // ok === true when every file loaded
+});</code></pre>
+            <div class="result">
+              <div class="controls"><button type="button" id="src-btn">Load demo.css and demo.js</button></div>
+              <p class="out-label" id="src-out-label">Status</p>
+              <output class="out" id="src-out" aria-labelledby="src-out-label">Not loaded yet</output>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" aria-labelledby="demo-h-h">
+          <header>
+            <h3 id="demo-h-h">h. Extend with $.fn</h3>
+            <p>Add your own method to every collection. Here, a <code>toggle()</code> that shows and hides an element.</p>
+          </header>
+          <div class="demo">
+            <pre tabindex="0"><code>$.fn.toggle = function () {
+  return this.each(function (el) {
+    el.style.display = el.style.display === 'none' ? '' : 'none';
+  });
+};
+$('#toggle-target').toggle();</code></pre>
+            <div class="result">
+              <div id="toggle-target">This box is toggled with $.fn.toggle()</div>
+              <div class="controls"><button type="button" id="toggle-btn">Toggle the box</button></div>
+              <p class="out-label" id="toggle-out-label">Box is</p>
+              <output class="out" id="toggle-out" aria-labelledby="toggle-out-label">visible</output>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section id="whats-new" aria-labelledby="new-h">
+      <h2 id="new-h">What's new in v2</h2>
+      <div class="two-col">
+        <div>
+          <h3>Breaking changes</h3>
+          <ul class="plain">
+            <li>Internet Explorer 11 and below are no longer supported. Use the 0.1.x releases for old browsers.</li>
+            <li>IE-only code paths are removed, including the <code>$.legacy</code> helpers and the <code>attachEvent</code> fallbacks.</li>
+            <li>The ES5 shims are removed. Bring a polyfill if you need them.</li>
+            <li>The build is <code>npm run build</code>, and tests run with <code>npm test</code>.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Bug fixes</h3>
+          <ul class="plain">
+            <li><code>$.src()</code> gives each file the right element type, even in a mixed CSS and JS call.</li>
+            <li><code>addClass()</code> and <code>removeClass()</code> accept several space-separated class names.</li>
+            <li><code>css()</code> uses <code>style.setProperty()</code>, so other inline styles are kept.</li>
+            <li><code>$(fn)</code> runs on <code>DOMContentLoaded</code>, without <code>setTimeout</code> and string evaluation, so it works with closures and CSP.</li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin-top:16px">Smaller too: <code>apt.min.js</code> is 2,724 B raw and 1,395 B gzip in 0.1.x, and 2,088 B raw and 1,043 B gzip in 2.0.0. See the <a href="https://github.com/frqnck/apt.js/blob/master/CHANGELOG.md">full changelog</a>.</p>
+    </section>
+
+    <section id="resources" aria-labelledby="res-h">
+      <h2 id="res-h">Resources</h2>
+      <ul class="plain">
+        <li><a href="https://github.com/frqnck/apt.js">Source code on GitHub</a></li>
+        <li><a href="https://www.npmjs.com/package/apt.js">Package on npm</a></li>
+        <li><a href="test/index.html">Test suite</a> (QUnit, runs in your browser)</li>
+      </ul>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>apt.js 2.0.0 &middot; MIT License &middot; &copy; 2009-2019 Franck Cassedanne</p>
+    <p>&ldquo;Apt&rdquo; stands for &ldquo;Array Prototype Touchdown&rdquo;.</p>
+  </div>
+</footer>
+
+<script src="apt.min.js"></script>
+<script>
+$(function () {
+
+  /* Helpers. Text is always set with textContent, never as HTML. */
+  function setText(selector, text) {
+    $(selector).each(function (el) { el.textContent = text; });
+  }
+
+  /* Copy buttons */
+  function flash(btn, msg) {
+    btn.textContent = msg;
+    setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+  }
+  $('button.copy').on('click', function (ev) {
+    var btn = ev.currentTarget;
+    if (!navigator.clipboard) { flash(btn, 'Not supported'); return; }
+    navigator.clipboard.writeText(btn.getAttribute('data-copy')).then(
+      function () { flash(btn, 'Copied'); },
+      function () { flash(btn, 'Failed'); }
+    );
+  });
+
+  /* a. Selectors and native Array methods */
+  function runA() {
+    var out = $('#fruit li')
+      .filter(function (el) { return el.textContent.length > 4; })
+      .map(function (el) { return el.textContent.toUpperCase(); })
+      .reverse();
+    setText('#out-a', out.join(', '));
+  }
+  $('#run-a').on('click', runA);
+  runA();
+
+  /* b. Create elements and append them */
+  var added = 0;
+  function countItems() {
+    setText('#created-count', $('#created-list li').length + ' items');
+  }
+  $('#add-item').on('click', function () {
+    added++;
+    var li = $('<li>Created with $() #' + added + '</li>');
+    $('#created-list').append(li);
+    countItems();
+  });
+  countItems();
+
+  /* c. Several classes at once */
+  $('#add-classes').on('click', function () {
+    $('#class-box').addClass('is-active  highlight   rounded');
+    setText('#class-out', $('#class-box')[0].className);
+  });
+  $('#remove-classes').on('click', function () {
+    $('#class-box').removeClass('highlight rounded');
+    setText('#class-out', $('#class-box')[0].className);
+  });
+
+  /* d. css() keeps the other inline styles */
+  var colourOn = false;
+  function styleText() {
+    setText('#css-out', $('#css-box')[0].getAttribute('style'));
+  }
+  $('#set-colour').on('click', function () {
+    colourOn = !colourOn;
+    $('#css-box').css('color', colourOn ? 'rebeccapurple' : 'var(--text)');
+    styleText();
+  });
+  styleText();
+
+  /* e. on() and off() */
+  var clicks = 0;
+  var counting = true;
+  function count() {
+    clicks++;
+    setText('#count-out', clicks);
+  }
+  $('#count-btn').on('click', count);
+  $('#count-toggle').on('click', function () {
+    counting = !counting;
+    if (counting) {
+      $('#count-btn').on('click', count);
+      setText('#count-toggle', 'Listener on');
+    } else {
+      $('#count-btn').off('click', count);
+      setText('#count-toggle', 'Listener off');
+    }
+  });
+
+  /* f. $.ajax() renders demo.json */
+  $.ajax('demo.json', function (text, ok) {
+    if (!ok) { setText('#json-status', 'Could not load demo.json'); return; }
+    var data = JSON.parse(text);
+    setText('#json-status', 'Loaded demo.json (' + text.length + ' bytes) for ' + data.name + ' ' + data.version);
+    data.features.forEach(function (feature) {
+      var li = $('<li></li>');
+      li[0].textContent = feature;
+      $('#json-list').append(li);
+    });
+  });
+
+  /* g. $.src() loads a CSS and a JS file together */
+  $('#src-btn').on('click', function () {
+    $.src('demo.css', 'demo.js', function (ok) {
+      if (ok) $('#src-out').addClass('demo-loaded');
+      setText('#src-out', ok ? 'success: demo.css and demo.js loaded' : 'error: a file failed to load');
+    });
+  });
+
+  /* h. $.fn extension */
+  $.fn.toggle = function () {
+    return this.each(function (el) {
+      el.style.display = el.style.display === 'none' ? '' : 'none';
+    });
+  };
+  $('#toggle-btn').on('click', function () {
+    $('#toggle-target').toggle();
+    setText('#toggle-out', $('#toggle-target')[0].style.display === 'none' ? 'hidden' : 'visible');
+  });
+
+});
+</script>
+</body>
+</html>

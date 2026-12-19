@@ -1,0 +1,5 @@
+/* Loaded by the $.src() demo on the home page. */
+.demo-loaded {
+  border-left: 4px solid currentColor;
+  padding-left: 10px;
+}
