@@ -3,7 +3,9 @@
 :root { --bg: #0b0d17; --card: #141729; --line: #262a44; --fg: #e8eaf6; --mute: #a3a9cc; --a: #8b5cf6; --b: #22d3ee; --code: #c4b5fd; --nav: #0b0d17b3; --bar: #3b3f63; --on: #0b0d17; color-scheme: dark }
 /* Light theme: set on <html data-theme="light"> by the head script, from the toggle or the system preference */
 [data-theme=light] { --bg: #f6f7fb; --card: #fff; --line: #e2e4ef; --fg: #15172b; --mute: #585e7d; --a: #7c3aed; --b: #0e7490; --code: #6d28d9; --nav: #f6f7fbcc; --bar: #c9cce0; --on: #fff; color-scheme: light }
-* { box-sizing: border-box }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent }
+/* No grey tap flash on iOS; a light press effect gives feedback instead */
+.btn:active, #tt:active { transform: scale(.97) }
 body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: radial-gradient(900px 560px at 50% -140px, #8b5cf640, #22d3ee12 55%, transparent 75%) no-repeat var(--bg); color: var(--fg) }
 header, main, footer { max-width: 1080px; margin: auto; padding: 0 20px }
 a { color: var(--b) }

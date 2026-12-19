@@ -17,7 +17,7 @@
 <div class="two">
 <div class="card chat" id="chat">
 <div class="msg me">How big is apt.js next to jQuery?</div>
-<div class="msg">Calling <code>compare_sizes</code> on the apt server…</div>
+<div class="msg">Calling <code>compare_sizes</code>…</div>
 <iframe id="app" src="mcp-app.html" sandbox="allow-scripts" title="Size report, an MCP App"></iframe>
 </div>
 <div class="card"><h3>Protocol log</h3>
@@ -39,7 +39,7 @@ registerAppTool(server, 'compare_sizes', {
 registerAppResource(server, 'Size report', 'ui://apt/size-report.html', {},
   async () => ({ contents: [{ uri: 'ui://apt/size-report.html',
     mimeType: RESOURCE_MIME_TYPE, text: html }] }))</pre>
-<p class="sub">The view is <a href="mcp-app.html">mcp-app.html</a>: apt.js plus about 60 lines of glue, no SDK.</p>
+<p class="sub">The view, <a href="mcp-app.html">mcp-app.html</a>, is apt.js plus ~60 lines. No SDK.</p>
 </section>
 </main>
 <!-- footer -->
